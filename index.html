@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oYkBXXDKKVU2oOFQdBqN/auReghB3u9jc3cc9NCAUdM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="跟踪算力市场的 GPU 租赁价格、CDS 与融资成本，以及 AI 融资事件。"><title>Neocloud 观察台</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WKzCflxaUMXvrsXfBNnDHDBMAanwL3qRb2Ic49B1bkc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="跟踪算力市场的 GPU 租赁价格、CDS 与融资成本，以及 AI 融资事件。"><title>Neocloud 观察台</title>
 <style>
 :root{color-scheme:light;--page:#f6f2ea;--paper:#fffdf8;--ink:#27261f;--muted:#655f54;--line:#d9d1c4;--brand:#9c432e;--serif:"Iowan Old Style",Baskerville,"Songti SC",Georgia,serif;--sans:"Avenir Next","Hiragino Sans GB","PingFang SC",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}a{color:var(--brand);text-underline-offset:3px}button,select,summary,input{cursor:pointer}button,select{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:6px 11px}button:hover,select:hover{border-color:var(--brand)}button[aria-pressed=true]{background:#37382e;border-color:#37382e;color:white}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid var(--brand);outline-offset:3px}.wrap{width:min(1190px,calc(100% - 72px));margin:auto}
@@ -23,11 +23,11 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
   let gpuStarted = false, marketModule, marketLoading, active;
   function render() {
     const hash = location.hash.slice(1);
-    active = hash==='credit'||hash==='cds'?'credit':hash==='funding'||hash==='funding-distribution'?hash:'gpu';
-    const title = active==='credit'?'CDS 与融资成本':active==='funding'?'融资事件':active==='funding-distribution'?'AI 风投分布':'GPU 租赁价格';
+    active = hash==='credit'||hash==='cds'?'credit':['funding','funding-weekly','funding-distribution'].includes(hash)?hash:'gpu';
+    const title = active==='credit'?'CDS 与融资成本':active==='funding'?'融资事件':active==='funding-weekly'?'周度融资历史':active==='funding-distribution'?'AI 风投分布':'GPU 租赁价格';
     document.title = title+' · Neocloud 观察台';
     for (const tab of document.querySelectorAll('a[data-page]')) {
-      if (tab.dataset.page===(active==='funding-distribution'?'funding':active)) tab.setAttribute('aria-current','page');
+      if (tab.dataset.page===(active.startsWith('funding')?'funding':active)) tab.setAttribute('aria-current','page');
       else tab.removeAttribute('aria-current');
     }
     market.hidden = active==='gpu'; gpu.hidden = !market.hidden;
@@ -258,4 +258,4 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
   function whenVisible(){if(!document.hidden&&(privateMode||!byId('gpu-page').hidden)&&Date.now()-lastRead>60000)load();}
   document.addEventListener('visibilitychange',whenVisible);window.addEventListener('pageshow',e=>{if(e.persisted)whenVisible();});
   setInterval(whenVisible,15*60000);load();
-},"https://research.castoramoney.com/api/market-data/gpu","./assets/credit-funding-CXnQf2Vq.js","./assets/credit-funding-CpDojLvK.css");</script></body></html>
+},"https://research.castoramoney.com/api/market-data/gpu","./assets/credit-funding-CHg2-mgm.js","./assets/credit-funding-CGgnXRxw.css");</script></body></html>

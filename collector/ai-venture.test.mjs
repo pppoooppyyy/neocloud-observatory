@@ -68,3 +68,71 @@ test('a publisher redirect to general research never passes for a quarterly rele
   await checkQuarterly(data,'2026-11-01',async url=>new Response(url.includes('/state-of/')?index:'<h1>Research</h1>'));
   assert.deepEqual(data.sources,[]);
 });
+
+import {completeMonthlyLedger,dailyRows,refreshWeekly} from '../scripts/agenccy-weekly.mjs';
+const columns=['Date','Company','Stage','Amount','Lead investors','Country','Sector','Src'];
+function ledger(rows) {
+  return '<table><thead><tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.map(c=>'<tr>'+[c.date,c.company,c.stage,c.amount,'',c.country,'AI','Source'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function dated(date,rows,declared=rows.length) {
+  const name=new Date(date+'T00:00Z').toLocaleString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
+  return '<h1>AI Funding News, '+name+': '+declared+' AI funding rounds, $0 disclosed</h1><h2>Every round announced on this day</h2>'+ledger(rows);
+}
+function round(date,stage,country,amount,company='issuer') {return {date,stage,country,amount,company};}
+test('a complete seven-day sample includes US-language aliases and undisclosed deals, excludes pre-seed/unknown country and counts zero days',async()=>{
+  const day='2026-10-16';
+  const rows=[round(day,'Seed','美國','$150K'),round(day,'Series A','United States','Undisclosed'),
+    round(day,'Pre-seed','United States','$4M'),round(day,'Series B','','$1M'),round(day,'Series B','United States','$2M')];
+  const read=async url=>{
+    const m=url.match(/(\d{4}-\d{2})\/(\d{2})\/$/);
+    if(!m)return new Response(null,{status:404});
+    const d=m[1]+'-'+m[2];
+    return new Response(dated(d,d===day?rows:[]));
+  };
+  const {series,warnings}=await refreshWeekly(null,'2026-10-17',read);
+  assert.deepEqual(warnings,[]);
+  assert.deepEqual(series.points[0].stageCounts,{Seed:1,'Series A':1,'Series B':1});
+  assert.deepEqual([series.points[0].days.length,series.points[0].value,series.points[0].disclosedAmountRounds,series.points[0].disclosedUsdM],[7,3,2,2.15]);
+  assert.equal(series.points[0].days[0].sourceUrl,'https://agenccy.ai/ai-funding/2026-10/10/');
+  assert.equal((await refreshWeekly(null,'2026-10-16',read)).series.points.length,0);
+});
+test('incomplete days are not zeros, past gaps retry, and previous validated points survive an outage',async()=>{
+  const read=async url=>{
+    const m=url.match(/(\d{4}-\d{2})\/(\d{2})\/$/);
+    if(!m)return new Response(null,{status:404});
+    return new Response(dated(m[1]+'-'+m[2],[]));
+  };
+  const failOne=async url=>url.endsWith('/15/')?new Response(null,{status:404}):read(url);
+  const first=await refreshWeekly(null,'2026-10-17',failOne);
+  assert.deepEqual(first.series.gaps[0].missingDays,['2026-10-15']);
+  assert.deepEqual(first.series.points,[]);
+  const retry=await refreshWeekly(first.series,'2026-10-17',read);
+  assert.deepEqual(retry.series.gaps,[]);
+  assert.equal(retry.series.points[0].disclosedUsdM,null);
+  assert.deepEqual((await refreshWeekly(retry.series,'2026-10-17',failOne)).series,retry.series);
+  assert.throws(()=>dailyRows(dated('2026-10-15',[],2),'2026-10-15'));
+});
+test('daily report verifies a separately published monthly ledger and fills a truncated day without extrapolation',async()=>{
+  const date='2026-10-01', rec=i=>round(date,'Seed','United States','$1M','Company '+i);
+  const rows=Array.from({length:1002},(_,i)=>rec(i));
+  const html='<h1>AI Funding — October 2026: $1B across 1002 rounds</h1><p>In October 2026, we tracked 1002 AI funding rounds totalling $1B in disclosed capital.</p>'+
+    '<h2>By stage</h2><svg><title>Seed: 1000</title></svg><h2>All October 2026 rounds</h2>'+ledger(rows.slice(0,1000));
+  const complete=await completeMonthlyLedger(html,'2026-10',1002,async()=>new Response(dated(date,rows)));
+  assert.equal(parseMonthly(html,'2026-10','2026-12-06',complete).ventureRounds,1002);
+  await assert.rejects(completeMonthlyLedger(html,'2026-10',1002,async()=>new Response(dated(date,rows.slice(0,1001)))),/headline 1002; verified ledger 1001/);
+  const bad=[{...rows[0],company:'different'},...rows.slice(1)];
+  await assert.rejects(completeMonthlyLedger(html,'2026-10',1002,async()=>new Response(dated(date,bad))),/boundary/);
+});
+test('an unreleased or irreconcilable month does not block the following complete report and retries next time',async()=>{
+  const first=parseMonthly(monthly(),'2026-11','2026-12-06');
+  const data={schemaVersion:1,monthlyStages:[first]};
+  const get=async url=>url.includes('2026-11')?new Response(monthly()):
+    url.includes('2026-12')?new Response(null,{status:404}):new Response(monthly('January 2027','2027-01'));
+  const updated=await refreshMonthly(data,'2027-02-04',get);
+  assert.deepEqual(updated.monthlyStages.map(m=>m.period),['2026-11','2027-01']);
+  assert.equal(updated.monthlyGaps[0].period,'2026-12');
+  const retry=await refreshMonthly(updated,'2027-02-05',async url=>url.includes('2026-12')?new Response(monthly('December 2026','2026-12')):get(url));
+  assert.deepEqual(retry.monthlyStages.map(m=>m.period),['2026-11','2026-12','2027-01']);
+  assert.deepEqual(retry.monthlyGaps,[]);
+});

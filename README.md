@@ -22,6 +22,8 @@ GitHub Actions 通过固定的机器网关使用 `NEOCLOUD_SYNC_TOKEN` 读写该
 
 ### AI 风投分布
 
-[分布页](https://pppoooppyyy.github.io/neocloud-observatory/#funding-distribution) 的数据由本仓库的 [data/ai-venture-funding.json](data/ai-venture-funding.json) 维护。每日工作流复核最近完整月份，按月补充截至上月的 Agenccy 报告。阶段图的分类笔数、月度标题总数和逐笔表必须一致。来源修订时保留 2026 年 11 月原图版，更新对应月份的来源版。GitHub 提交按当前文件 SHA 写入，并请求刷新 Pages。发布 UI 只同步 HTML、assets 与 images。请保留仓库的 data/ 目录，避免覆盖采集器已核实的新月份和来源修订。
+[分布页](https://pppoooppyyy.github.io/neocloud-observatory/#funding-distribution) 的数据由本仓库的 [data/ai-venture-funding.json](data/ai-venture-funding.json) 维护。每日工作流复核最近完整月份，按月补充截至上月的 Agenccy 报告。阶段图、月度标题总数与明细交叉核对。来源只列前 1,000 笔时，以有日期的日报补齐截断部分并消除边界日重叠；总笔数仍有差异的月份留待复核，后续完整月份照常更新。来源修订时保留 2026 年 11 月原图版，更新对应月份的来源版。GitHub 提交按当前文件 SHA 写入，并请求刷新 Pages。发布 UI 只同步 HTML、assets 与 images。请保留仓库的 data/ 目录，避免覆盖采集器已核实的新月份和来源修订。
 
 季度结束后，每日任务检查 CB Insights 官方报告目录，再核对新报告的标题和期次，发布报告链接。本机 Codex 的「AI 风投季度报告核对」任务每日台北 17:30 检查新季报，对照全球和 AI 原报表，逐项补充最新季度总额及 YTD 单笔均值、中位数。原始百分位和剔除两家实验室的数列只在同口径明细可核实时更新。更新前保留各表上一期的数值与日期。复核时从 main 最新数据文件开始，保留所有月度版本，为各项填写实际报告期和出处后提交。
+
+美国 AI 早期融资周样本来自 Agenccy 日报，按周六至周五汇总来源明确标为美国的 Seed、Series A 和 Series B。披露融资轮次、未披露金额的交易计入笔数。已披露金额仅累计来源显示的美元值。月报逐日记录与日报交叉核对，遇到截断或修订差异时以各日原文的完整明细为准。未取得七天原始报告的周显示缺口。每日重查最近三个完整周，并补查历史缺口。
