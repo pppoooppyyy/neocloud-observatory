@@ -155,7 +155,8 @@ test('restates reviewed automatic rows by stable ID and preserves market article
     ['numbered-company','500 Startups Raised $20M In New Series B Funding','<p><a href="https://www.crunchbase.com/organization/500-startups">500 Startups</a> raised $20 million in Series B funding.</p>']
   ].map(([slug,title,html])=>({link:`${base}/venture/${slug}/`,date_gmt:'2026-12-03T19:00:00',title:{rendered:title},content:{rendered:html}}));
   const options={now:'2026-12-06T12:00:00Z',fetch:async url=>url.includes('wp-json')?Response.json(posts):new Response('<rss><channel></channel></rss>')};
-  const {patch}=await collectFunding(state,options);
+  const {patch,results}=await collectFunding(state,options);
+  assert.match(results.at(-1).detail,/0 条待核披露、3 条市场及基金新闻/);
   assert.equal(validateFundingPatch(patch),null);
   assert.deepEqual(patch.deals.slice(0,5).map(r=>r.id),deals.map(r=>r.id));
   assert.deepEqual(patch.deals.slice(0,5).map(r=>r.company),['11 Companies','Plural','Marklo','Siggy','Palomma']);

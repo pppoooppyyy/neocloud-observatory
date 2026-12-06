@@ -407,6 +407,7 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
   if (events.length) patch.events = events;
   const changedHistory = [...history.values()].filter(series => series.points.length);
   if (changedHistory.length) patch.history = changedHistory as Snapshot['history'];
-  result('融资每日检查', articles.length ? 'success' : results.some(row => row.status === 'error') ? 'error' : 'unchanged', `检查 ${requests} 个公开接口/页面；新增或补充 ${patch.deals?.length || 0} 条交易、${events.length} 条待核披露。未完整确认的周没有填零。`);
+  const reviewCount = events.filter(event=>event.kind==='funding_disclosure_review').length;
+  result('融资每日检查', articles.length ? 'success' : results.some(row => row.status === 'error') ? 'error' : 'unchanged', `检查 ${requests} 个公开接口/页面；新增或补充 ${patch.deals?.length || 0} 条交易、${reviewCount} 条待核披露、${events.length-reviewCount} 条市场及基金新闻。未完整确认的周没有填零。`);
   return { patch, results };
 }
