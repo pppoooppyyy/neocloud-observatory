@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { collectFunding } from './funding-collectors.ts';
-import { validatePatch as validateFundingPatch } from './metrics.ts';
+import { mergeSnapshot, validatePatch as validateFundingPatch } from './metrics.ts';
 import assert from 'node:assert/strict';
 import { runDaily, SNAPSHOT_URL, UPDATE_URL } from '../scripts/collect-daily.mjs';
 
@@ -103,7 +103,7 @@ test('unconfirmed HTTP 200 response cannot be reported as a saved revision', asy
 });
 
 
-test('US rankings without source dates retain reported deals, tied ranks and qualified amounts without creating a weekly total', async () => {
+test('US rankings without explicit sample dates retain the report date, tied ranks and qualified amounts', async () => {
   const articleUrl = 'https://news.crunchbase.com/venture/weekly-sample/';
   const published = '2026-12-04';
   const ranks = ['1 (tied).','1 (tied).','3.','4.','5.','6. (tied)','6. (tied)','8 (tied).','8 (tied).','10.'];
@@ -125,7 +125,7 @@ test('US rankings without source dates retain reported deals, tied ranks and qua
   const mixed = patch.deals.find(row=>row.company===names[8]);
   assert.equal(mixed.transactionType,'mixed');
   assert.ok(patch.deals.every(r=>r.reportDate===published && r.dateBasis==='report_date' && r.announcementDate===null && r.sourceWindowStart===null && r.sourceWindowEnd===null && !r.includeInNewEquity && !r.primaryAmountVerified));
-  assert.ok(results.some(r=>r.latestDate===published && r.detail.includes('10 条融资披露')));
+  assert.ok(results.some(r=>r.latestDate===published && r.detail.includes('10 个排名成员')));
   const next = {...state,sources:[...state.sources,...patch.sources],deals:[...state.deals,...patch.deals]};
   assert.equal((await collectFunding(next,options)).patch.deals,undefined);
   mixed.transactionType = 'debt';
@@ -170,4 +170,55 @@ test('restates reviewed automatic rows by stable ID and preserves market article
   const protectedRows=deals.map(r=>({...r,primaryAmountVerified:true}));
   const safe=(await collectFunding({...state,deals:protectedRows},{...options,fetch:async url=>url.includes('wp-json')?Response.json([]):new Response('<rss><channel></channel></rss>')})).patch;
   assert.equal(safe.deals,undefined);assert.equal(safe.events,undefined);
+});
+
+test('replays paged rankings, joins reviewed issuer evidence and preserves independent per-metric coverage', async () => {
+  const old = seed();
+  const original = {date:'2026-10-09',value:17,sourceId:old.sources[0].id};
+  const makeSeries = id => ({id,label:id,sourceId:old.sources[0].id,unit:id==='ai_early_count'?'count':'usd_100m',
+    metric:id,frequency:'weekly',method:'observation',points:[original]});
+  old.history=['us_funding','ai_infra_funding','ai_early_count'].map(makeSeries);
+  const manual={date:'2026-12-04',value:123,sourceId:old.sources[0].id};
+  old.history[1].points.push(manual);
+  const edition='https://news.crunchbase.com/venture/biggest-startup-rounds-cognition-baseten/';
+  const makePost=(link,day,title,html)=>({link,date_gmt:day+'T17:00:00',title:{rendered:title},content:{rendered:html}});
+  const ranking=makePost(edition,'2026-12-04','The Week’s Biggest Startup Rounds',
+    '<p>This is a weekly feature listing the Top 10 announced funding rounds in the U.S. </p>'+
+    '<p>1. TerraFirma, $290M, construction: TerraFirma raised $290 million in Series B funding for construction robots.</p>'+
+    '<p>2(tied) Cloud B, $200M, AI infrastructure: Cloud B raised over $200 million in Series G funding.</p>'+
+    '<p>2(tied) Cloud C, $200M, AI: Cloud C received $200 million in undisclosed financing.</p>');
+  const newer=makePost('https://news.crunchbase.com/venture/test-terms/','2026-11-20','The Week’s 10 Biggest Funding Rounds',
+    '<p>This is a weekly feature listing the Top 10 announced funding rounds in the U.S. </p>'+
+    '<p>1. TerraFirma, $290M, construction: TerraFirma received $290 million in new financing.</p>');
+  const filler=makePost('https://news.crunchbase.com/venture/other/','2026-11-01','Other news','<p>News</p>');
+  const calls=[];
+  const options={now:'2026-12-06T12:00:00Z',fetch:async url=>{
+    calls.push(url);
+    if (url.includes('search=')) return Response.json(url.includes('&page=2')?[ranking,newer]:Array(60).fill(filler));
+    return url.includes('wp-json')?Response.json([]):new Response('<rss><channel></channel></rss>');
+  }};
+  const {patch}=await collectFunding(old,options);
+  assert.ok(calls.some(url=>url.includes('page=2')&&url.includes('after=2026-10-02')));
+  const merged=mergeSnapshot(old,patch);
+  const point=(id,date)=>merged.history.find(s=>s.id===id).points.find(p=>p.date===date);
+  const equity=point('us_funding','2026-12-04'),early=point('ai_early_count','2026-12-04');
+  assert.equal(equity.value,4.9);
+  assert.equal(equity.includedDealIds.length,2);
+  assert.equal(equity.lowerBoundDealIds.length,1);
+  assert.equal(equity.unresolvedDealIds.length,1);
+  assert.equal(early.value,1);
+  assert.equal(early.includedDealIds[0],equity.includedDealIds[0]);
+  assert.equal(equity.periodBasis,'publication_week');
+  assert.equal(equity.periodStart,undefined);
+  assert.equal(equity.coverage,'identified_sample');
+  assert.equal(equity.observedRankedEvents,3);
+  assert.deepEqual(point('ai_infra_funding','2026-12-04'),manual);
+  assert.equal(point('ai_early_count','2026-11-20').value,null);
+  assert.deepEqual(point('ai_early_count','2026-10-09'),original);
+  const company=merged.deals.find(d=>d.id===early.includedDealIds[0]);
+  assert.ok(company.primaryAmountVerified);
+  assert.equal(company.announcementDate,null);
+  assert.equal(company.disclosureUrls.length,3);
+  assert.deepEqual(early.evidenceSourceIds.map(id=>merged.sources.find(s=>s.id===id).kind),['official','official']);
+  assert.deepEqual((await collectFunding(merged,options)).patch,{});
 });
