@@ -11,7 +11,7 @@ async function collectDaily(old, options = {}) {
   let accumulated = { sources: [], series: [], quotes: [], deals: [], bonds: [], events: [], history: [], treasury: [] };
   const groups = [
     ["gpu", async (snapshot) => {
-      const value = await collectIndices(snapshot);
+      const value = await collectIndices({...snapshot, series: snapshot.series.filter(item => item.sourceId === "mercatus")});
       return { patch: { series: value.series }, results: value.results };
     }],
     ["quotes_tpu", (snapshot) => collectQuotes(snapshot, options)],

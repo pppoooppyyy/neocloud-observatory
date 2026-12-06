@@ -13,9 +13,9 @@ function check(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function readJson(response) {
+async function readJson(response, maxBytes = MAX_BYTES) {
   check(/application\/json/i.test(response.headers.get('content-type') || ''), '同步接口未返回 JSON，未接受响应');
-  check(Number(response.headers.get('content-length') || 0) <= MAX_BYTES, '同步响应超过大小上限');
+  check(Number(response.headers.get('content-length') || 0) <= maxBytes, '同步响应超过大小上限');
   check(response.body, '同步接口没有响应正文');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -25,23 +25,23 @@ async function readJson(response) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      check(size <= MAX_BYTES, '同步响应超过大小上限');
+      check(size <= maxBytes, '同步响应超过大小上限');
       content += decoder.decode(value, { stream: true });
     }
     return JSON.parse(content + decoder.decode());
   } finally { await reader.cancel().catch(() => {}); }
 }
 
-async function readSnapshot(fetcher) {
+async function readSnapshot(fetcher, token) {
   const response = await fetcher(SNAPSHOT_URL, {
-    headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-cache' },
     credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(25_000),
   });
   if (!response.ok) {
     const detail = (await response.text()).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 700);
     throw new Error(`读取公开快照失败：HTTP ${response.status}; ray=${response.headers.get('cf-ray') || ''}; server=${response.headers.get('server') || ''}; ${detail}`);
   }
-  const snapshot = await readJson(response);
+  const snapshot = await readJson(response, 32_000_000);
   check(snapshot && Number.isSafeInteger(snapshot.revision) && snapshot.revision >= 0, '公开快照 revision 无效');
   check(['sources', 'series', 'quotes', 'deals', 'bonds', 'events', 'runs'].every(key => Array.isArray(snapshot[key])), '公开快照缺少必要数据数组');
   const projected = Object.fromEntries(PATCH_KEYS.filter(key => snapshot[key] !== undefined).map(key => [key, snapshot[key]]));
@@ -50,12 +50,12 @@ async function readSnapshot(fetcher) {
   return snapshot;
 }
 
-/** Token is sent only to the fixed monitor write endpoint; never to public sources. */
+/** Token is sent only to the fixed monitor machine endpoints; never to public sources. */
 export async function runDaily({ fetcher = fetch, collector = collectDaily, token = process.env.NEOCLOUD_SYNC_TOKEN, now = () => new Date(), maxRetries = 3 } = {}) {
   check(typeof token === 'string' && token.trim().length > 0 && !/[\r\n]/.test(token), '请先配置仓库 Secret NEOCLOUD_SYNC_TOKEN');
   check(Number.isInteger(maxRetries) && maxRetries >= 0 && maxRetries <= 3, '重试次数须介于 0 和 3');
   const startedAt = now().toISOString();
-  const baseline = await readSnapshot(fetcher);
+  const baseline = await readSnapshot(fetcher, token);
   const collected = await collector(baseline);
   check(collected && collected.patch && Array.isArray(collected.results), '采集器返回格式无效，未提交');
   check(!Object.keys(collected.patch).some(key => !PATCH_KEYS.includes(key)), '采集器包含不允许的更新字段');
@@ -75,7 +75,7 @@ export async function runDaily({ fetcher = fetch, collector = collectDaily, toke
     if (response.status === 409) {
       await response.body?.cancel();
       check(attempt < maxRetries, '快照连续发生并发修改，3 次重试后停止；未覆盖较新记录');
-      current = await readSnapshot(fetcher);
+      current = await readSnapshot(fetcher, token);
       continue;
     }
     check(response.ok, `提交采集结果失败：HTTP ${response.status}`);

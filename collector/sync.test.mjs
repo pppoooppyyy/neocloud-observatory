@@ -20,7 +20,7 @@ function response(status = 'success', revision = 8) {
 }
 const baseOptions = { token: TOKEN, now: () => new Date(NOW), collector: async () => observations() };
 
-test('submits expected revision and dates, sends token only to the fixed update endpoint', async () => {
+test('submits expected revision and dates, sends token only to the fixed machine endpoints', async () => {
   const calls = [];
   const report = await runDaily({ ...baseOptions, fetcher: async (url, options) => {
     calls.push({ url, options });
@@ -29,7 +29,7 @@ test('submits expected revision and dates, sends token only to the fixed update 
   assert.equal(report.status, 'success');
   assert.equal(report.revision, 8);
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].options.headers.Authorization, undefined);
+  assert.equal(calls[0].options.headers.Authorization, `Bearer ${TOKEN}`);
   assert.equal(calls[1].url, UPDATE_URL);
   assert.equal(calls[1].options.headers.Authorization, `Bearer ${TOKEN}`);
   assert.equal(calls[1].options.redirect, 'error');

@@ -1,3 +1,223 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="每日追踪 GPU 与 TPU 价格、融资活动和信用基准，保留连续历史与来源。"><title>Neocloud 观察台 · 算力与资本</title><link rel="icon" href="https://research.castoramoney.com/favicon.svg">  <script type="module" crossorigin src="./assets/index-f-QebhqY.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CTwWK7bk.css">
-</head><body><div id="root"></div></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bqs5h2BqiFtK4cy8gHTWWKWl+q4hclA0Ba9JkzBpFnc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的 GPU 租赁价格与历史走势。"><title>GPU 租赁价格 · Neocloud 观察台</title>
+<style>
+:root{color-scheme:light;--page:#f6f2ea;--paper:#fffdf8;--ink:#27261f;--muted:#655f54;--line:#d9d1c4;--brand:#9c432e;--serif:"Iowan Old Style",Baskerville,"Songti SC",Georgia,serif;--sans:"Avenir Next","Hiragino Sans GB","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}a{color:var(--brand);text-underline-offset:3px}button,select,summary,input{cursor:pointer}button,select{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:6px 11px}button:hover,select:hover{border-color:var(--brand)}button[aria-pressed=true]{background:#37382e;border-color:#37382e;color:white}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid var(--brand);outline-offset:3px}.wrap{width:min(1190px,calc(100% - 72px));margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-height:59px;display:flex;align-items:center;gap:21px}nav a{text-decoration:none}nav a:first-child{font:600 21px var(--serif);color:var(--ink)}nav a:last-child{margin-left:auto}main{padding:36px 0 48px}h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.2}h1{font-size:clamp(32px,5vw,52px);margin:0 0 11px}h2{font-size:24px;margin:0}p{margin:0}.intro,.meta,.chart-unit{color:var(--muted)}.intro{font-size:15px}.toolbar,.chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.toolbar{margin:26px 0 12px}.toolbar label,.range{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar select{font-weight:650;min-width:112px}.refresh{display:flex;align-items:center;gap:12px}.meta{font-size:13px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:17px}.pad{padding:20px 24px}.table-scroll{overflow-x:auto;overscroll-behavior-x:contain}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{border-bottom:1px solid #e7e1d8;padding:10px 15px}th{color:var(--muted);font-size:12px;font-weight:600;background:#f5f2ec;white-space:nowrap}thead th:first-child,tbody td:first-child{padding-left:24px}tr:last-child td{border-bottom:0}.num{text-align:right;white-space:nowrap}.quote{font-size:20px;font-weight:650}.quotes td:nth-child(4){white-space:nowrap}.swatch{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}.source-name{font-weight:650;white-space:nowrap}.mobile-spec{display:none}.detail{display:block;color:var(--muted);font-size:12px}.old{color:#924b22}.diff-up{color:#97513d}.diff-down{color:#386951}.chart-head{margin-bottom:10px}.range{gap:4px}.range button{font-size:13px;min-width:42px}.legend{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 7px}.legend label{font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer}.legend input{width:16px;height:16px;margin:0}.chart-unit{font-size:12px}.plot{width:100%;height:260px;display:block;touch-action:pan-y}.readout{display:flex;gap:4px 14px;flex-wrap:wrap;min-height:22px;font-size:13px;align-items:center}.readout time{font-weight:650}.readout span{white-space:nowrap}.chart-empty{padding:32px 0;color:var(--muted)}details summary{padding:14px 23px;font-weight:650}details .pad{padding-top:4px}.notes{color:var(--muted);font-size:13px}.notice{padding:13px 16px;background:#f5ead9;color:#603f22;border-radius:4px;margin:10px 0}.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px 18px}.sources a{font-size:14px}.sources small{display:block;color:var(--muted);font-size:12px;line-height:1.6}.sources .old{color:#924b22}.hidden,[hidden]{display:none!important}.more{margin:10px 24px}.history th:not(:first-child),.history td:not(:first-child){text-align:right}
+@media(max-width:700px){.wrap{width:calc(100% - 30px)}main{padding:22px 0}.pad{padding:15px}.toolbar{margin-top:20px}.refresh{gap:6px}.table-scroll thead th:first-child,.table-scroll tbody td:first-child{padding-left:12px}th,td{padding:8px 9px}.quotes{min-width:0}.quotes th,.quotes td{padding-left:5px;padding-right:5px}.quotes th:nth-child(2),.quotes td:nth-child(2){display:none}.quotes thead th:first-child,.quotes tbody td:first-child{padding-left:9px}.quotes th{font-size:11px;white-space:normal}.quotes td:nth-child(4),.quotes td:nth-child(5){font-size:12px}.quotes .mobile-spec{display:block;white-space:normal;font-weight:400;line-height:1.25;font-size:10px;margin-top:3px;color:var(--muted)}.quotes .swatch{width:7px;height:7px;margin-right:4px}.plot{height:225px}.chart-head{align-items:flex-start}.legend{gap:6px 10px}.range button{min-width:38px;padding:5px}.detail{max-width:164px}.source-name{font-size:13px}.quote{font-size:18px}nav{flex-wrap:wrap;gap:3px 10px;min-height:50px;padding:7px 0}nav a{font-size:12px;white-space:nowrap}nav a:first-child{font-size:16px}nav a:last-child{margin-left:0}.intro{max-width:36em}.chart-head h2{font-size:21px}details summary{padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><header><nav class="wrap" aria-label="导航"><a href="./">Neocloud 观察台</a><a href="https://research.castoramoney.com/trackers/gpu">Research Portal ↗</a><a href="https://research.castoramoney.com/themes/ai_compute#credit">CDS 与融资成本 ↗</a></nav></header>
+<main class="wrap"><h1>GPU 租赁价格</h1><p class="intro">按型号比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的每日租赁价格。</p>
+<div class="toolbar"><label>GPU 型号 <select id="model" aria-label="GPU 型号"></select></label><div class="refresh"><span id="sync" class="meta" role="status">正在读取价格…</span><button type="button" id="refresh">刷新</button></div></div>
+<p id="notice" class="notice" role="alert" hidden></p>
+<div id="content" hidden>
+<section class="panel" aria-labelledby="latest-title"><div class="pad"><h2 id="latest-title">最新价格</h2></div><div class="table-scroll" role="region" aria-label="各来源最新价格" tabindex="0"><table class="quotes"><thead><tr><th>来源</th><th>型号与口径</th><th class="num">美元／GPU 小时</th><th>数据日期</th><th class="num">较前日</th></tr></thead><tbody id="quotes"></tbody></table></div></section>
+<section class="panel pad" aria-labelledby="chart-title"><div class="chart-head"><h2 id="chart-title">历史走势</h2><div class="range" role="group" aria-label="时间范围"><button type="button" data-days="30">30 天</button><button type="button" data-days="90" aria-pressed="true">90 天</button><button type="button" data-days="365">1 年</button><button type="button" data-days="0">全部</button></div></div>
+<div class="legend" id="legend" role="group" aria-label="显示曲线"></div><p class="chart-unit">美元／GPU 小时</p><svg id="plot" class="plot" role="img" aria-label="所选型号每日价格走势，逐日记录见下表" tabindex="0"></svg><p id="chart-empty" class="chart-empty" hidden></p><div class="readout" id="readout"></div></section>
+<details class="panel" id="history-section"><summary>逐日价格明细</summary><div class="table-scroll" tabindex="0" aria-label="逐日价格"><table class="history"><thead id="days-head"></thead><tbody id="days-body"></tbody></table></div><button type="button" class="more" id="more" hidden>显示更多日期</button></details>
+<details class="panel" id="contract-section" hidden><summary id="contract-summary"></summary><div class="pad notes">SemiAnalysis 合约调查按原报告期展示第 25 至 75 百分位价格，单位为美元／GPU 小时。</div><table><thead><tr><th>报告期</th><th class="num">P25</th><th class="num">P75</th></tr></thead><tbody id="contracts"></tbody></table></details>
+<details class="panel"><summary>来源与每日更新</summary><div class="pad sources" id="sources"></div></details></div></main><script>(function gpuBrowser(endpoint, privateMode) {
+  const byId = id => document.getElementById(id);
+  const svg = byId('plot');
+  const dayMs = 86400000;
+  const order = ['ornn', 'mercatus', 'silicon', 'semianalysis'];
+  const names = {ornn:'Ornn',mercatus:'Mercatus',silicon:'Silicon Data',semianalysis:'SemiAnalysis'};
+  const colors = {ornn:'#9e4031',mercatus:'#2c6285',silicon:'#29705d',siliconHyper:'#814f84',semianalysis:'#916500'};
+  const fmt = n => n == null ? '—' : n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+  const epoch = s => Date.parse(s + 'T00:00:00Z');
+  const iso = n => new Date(n).toISOString().slice(0,10);
+  const today = () => iso(Date.now() + 8*3600000);
+  const family = model => model.match(/^(A100|H100)\b/i)?.[1].toUpperCase() || model;
+  const hyper = s => /hyperscal/i.test(s.market+' '+s.label);
+  const color = s => colors[s.sourceId === 'silicon' && hyper(s) ? 'siliconHyper' : s.sourceId] || '#59615f';
+  const label = s => s.sourceId === 'silicon' ? 'Silicon Data · '+(hyper(s)?'Hyperscaler':'Neo-Cloud') : s.provider;
+  const basis = s => ({ornn:'OCPI 日结算指数',mercatus:'每日现货指数',silicon:hyper(s)?'Hyperscaler 租赁指数':'Neo-Cloud 租赁指数',semianalysis:'现货与合约综合指数'})[s.sourceId] || s.market;
+  const el = (tag, text, cls) => { const node=document.createElement(tag); if(text!=null)node.textContent=text;if(cls)node.className=cls;return node; };
+  const sub = (parent,tag,text,cls) => parent.appendChild(el(tag,text,cls));
+  const svgEl = (tag, attrs, text) => {
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,String(v));
+    if(text!=null)node.textContent=text;
+    return svg.appendChild(node);
+  };
+  let payload, loading=false, lastRead=0, days=90, historyRows=30, shown=[], selected=[], dates=[], focusDate='', pointerDate, geometry;
+  const hidden = new Set();
+  function rowFor(s) {
+    const tr=el('tr'), name=sub(tr,'td',null,'source-name'), swatch=sub(name,'i',null,'swatch');
+    swatch.style.background=color(s);name.append(s.provider);sub(name,'small',s.model+' · '+basis(s),'mobile-spec');
+    const spec=sub(tr,'td',s.model);sub(spec,'small',basis(s),'detail');
+    const last=s.points.at(-1);
+    sub(tr,'td',fmt(last?.value),'num quote');
+    const cell=sub(tr,'td',last?.date || '—');
+    const age=last ? Math.round((epoch(today())-epoch(last.date))/dayMs) : 0;
+    if(age>5)sub(cell,'small',age+' 天前','detail old');
+    const prev=s.points.at(-2);
+    const pct=prev && epoch(last.date)-epoch(prev.date)===dayMs ? (last.value/prev.value-1)*100 : null;
+    const change=pct===null?'—':pct===0?'0.0%':(pct>0?'+':'−')+
+      (Math.abs(pct)<.01?'<0.01':Math.abs(pct).toFixed(Math.abs(pct)<.1?2:1))+'%';
+    sub(tr,'td',change,'num '+(pct>0?'diff-up':pct<0?'diff-down':''));
+    return tr;
+  }
+  function renderQuotes() {
+    const table=byId('quotes');table.replaceChildren();
+    for(const sourceId of order) {
+      const found=shown.filter(s=>s.sourceId===sourceId);
+      if(found.length){for(const s of found)table.append(rowFor(s));continue;}
+      const tr=sub(table,'tr');sub(tr,'td',names[sourceId],'source-name');
+      const td=sub(tr,'td','该型号暂无观测','notes');td.colSpan=4;
+    }
+  }
+  function updateLegend() {
+    const l=byId('legend');l.replaceChildren();
+    for(const s of shown) {
+      const wrap=sub(l,'label'),box=sub(wrap,'input');
+      box.type='checkbox';box.checked=!hidden.has(s.id);box.style.accentColor=color(s);
+      box.onchange=()=>{if(box.checked)hidden.delete(s.id);else hidden.add(s.id);updateRange();};
+      wrap.append(label(s));
+    }
+  }
+  function updateRange() {
+    selected=shown.filter(s=>!hidden.has(s.id));
+    const end=shown.reduce((m,s)=>s.points.length?Math.max(m,epoch(s.points.at(-1).date)):m,0);
+    const start=days?end-(days-1)*dayMs:0;
+    dates=[...new Set(selected.flatMap(s=>s.points.filter(p=>epoch(p.date)>=start).map(p=>p.date)))].sort();
+    historyRows=30;
+    focusDate=dates.includes(focusDate)?focusDate:dates.at(-1)||'';
+    for(const button of document.querySelectorAll('[data-days]'))button.setAttribute('aria-pressed',String(days===Number(button.dataset.days)));
+    renderChart();renderHistory();
+  }
+  function renderDetails(date) {
+    focusDate=date;
+    const readout=byId('readout');readout.replaceChildren();
+    if(!date)return;
+    const dt=sub(readout,'time',date);dt.dateTime=date;
+    for(const s of selected) {
+      const span=sub(readout,'span',label(s)+' '+fmt(s.byDate.get(date)));span.style.color=color(s);
+    }
+    if(pointerDate&&geometry){
+      const x=geometry.x(epoch(date));pointerDate.setAttribute('x1',x);pointerDate.setAttribute('x2',x);
+    }
+  }
+  function renderChart() {
+    svg.replaceChildren();pointerDate=null;geometry=null;
+    svg.style.display=dates.length?'block':'none';
+    const empty=byId('chart-empty');empty.hidden=Boolean(dates.length);
+    if(!dates.length){empty.textContent=selected.length?'所选时段暂无价格。':'选择来源以查看走势。';renderDetails('');return;}
+    const width=Math.max(250,svg.getBoundingClientRect().width),height=width<540?225:260;
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    const left=44,right=width-15,top=13,bottom=height-27;
+    const minDay=epoch(dates[0]), maxDay=epoch(dates.at(-1));
+    const lines=selected.map(s=>({s,points:s.points.filter(p=>p.date>=dates[0]&&p.date<=dates.at(-1))}));
+    const values=lines.flatMap(l=>l.points.map(p=>p.value));
+    const low=Math.min(...values),high=Math.max(...values);
+    const rawStep=Math.max(high-low,high*.08,0.01)/4;
+    const magnitude=Math.pow(10,Math.floor(Math.log10(rawStep)));
+    const step=[1,2,2.5,5,10].find(n=>n*magnitude>=rawStep)*magnitude;
+    const yLow=Math.max(0, Math.floor((low-step*.08)/step)*step);
+    const yHigh=Math.max(yLow+step,Math.ceil((high+step*.08)/step)*step);
+    const x=t=>maxDay===minDay?(left+right)/2:left+(t-minDay)/(maxDay-minDay)*(right-left);
+    const y=v=>bottom-(v-yLow)/(yHigh-yLow)*(bottom-top);
+    geometry={x,left,right,minDay,maxDay};
+    for(let v=yLow;v<=yHigh+step*.01;v+=step) {
+      svgEl('line',{x1:left,x2:right,y1:y(v),y2:y(v),stroke:'#e2ddd2'});
+      svgEl('text',{x:left-7,y:y(v)+4,'text-anchor':'end',fill:'#685f54','font-size':11},Number(v.toFixed(3)).toString());
+    }
+    const labels=Math.min(width<540?3:5,1+(maxDay-minDay)/dayMs);
+    for(let i=0;i<labels;i++) {
+      const t=minDay+Math.round((maxDay-minDay)/dayMs*i/Math.max(1,labels-1))*dayMs;
+      svgEl('text',{x:x(t),y:height-6,'text-anchor':i===0?'start':i===labels-1?'end':'middle',fill:'#685f54','font-size':11},
+        maxDay-minDay>300*dayMs ? iso(t).slice(0,7) : iso(t).slice(5));
+    }
+    for(const {s,points} of lines) {
+      let segment=[],lastT=null;
+      function draw() {
+        if(segment.length===1)svgEl('circle',{cx:segment[0][0],cy:segment[0][1],r:2.5,fill:color(s)});
+        if(segment.length>1)svgEl('polyline',{points:segment.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(s),'stroke-width':2.2,'stroke-linejoin':'round'});
+        segment=[];
+      }
+      for(const p of points){const t=epoch(p.date);if(lastT!==null&&t-lastT>dayMs)draw();segment.push([x(t),y(p.value)]);lastT=t;}draw();
+    }
+    pointerDate=svgEl('line',{x1:0,x2:0,y1:top,y2:bottom,stroke:'#6d655a','stroke-dasharray':'3 4','pointer-events':'none'});
+    renderDetails(focusDate);
+  }
+  svg.onpointermove=e=>{
+    if(!geometry)return;
+    const {left,right,minDay,maxDay}=geometry;
+    const target=minDay+(e.clientX-svg.getBoundingClientRect().left-left)/(right-left)*(maxDay-minDay);
+    const d=dates.reduce((best,next)=>Math.abs(epoch(next)-target)<Math.abs(epoch(best)-target)?next:best,dates[0]);
+    renderDetails(d);
+  };
+  svg.onkeydown=e=>{
+    if(!dates.length||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const cur=dates.indexOf(focusDate);
+    const idx=e.key==='Home'?0:e.key==='End'?dates.length-1:Math.min(dates.length-1,Math.max(0,cur+(e.key==='ArrowLeft'?-1:1)));
+    renderDetails(dates[idx]);
+  };
+  function renderHistory(){
+    const open=byId('history-section').open; if(!open)return;
+    const head=byId('days-head'),body=byId('days-body');head.replaceChildren();body.replaceChildren();
+    const row=sub(head,'tr');sub(row,'th','数据日期');for(const s of selected)sub(row,'th',label(s));
+    for(const date of dates.slice(-historyRows).reverse()){const tr=sub(body,'tr');sub(tr,'td',date);for(const s of selected)sub(tr,'td',fmt(s.byDate.get(date)));}
+    byId('more').hidden=historyRows>=dates.length;
+  }
+  function renderContracts(){
+    const rows=payload.contracts||[],show=byId('model').value==='H100' && rows.length;
+    byId('contract-section').hidden=!show;if(!show)return;
+    const last=rows.at(-1);byId('contract-summary').textContent='H100 一年期合约 · '+last.period+' · $'+fmt(last.low)+'–'+fmt(last.high);
+    const body=byId('contracts');body.replaceChildren();
+    for(const row of [...rows].reverse()){const tr=sub(body,'tr');sub(tr,'td',row.period);sub(tr,'td',fmt(row.low),'num');sub(tr,'td',fmt(row.high),'num');}
+  }
+  function renderModel() {
+    const model=byId('model').value;
+    shown=payload.series.filter(s=>family(s.model)===model).sort((a,b)=>order.indexOf(a.sourceId)-order.indexOf(b.sourceId)||Number(hyper(a))-Number(hyper(b)));
+    renderQuotes();updateLegend();updateRange();renderContracts();
+  }
+  function render(data) {
+    const prev=byId('model').value || 'H100';
+    payload=data;
+    for(const s of data.series){s.points=[...s.points].sort((a,b)=>a.date.localeCompare(b.date));s.byDate=new Map(s.points.map(p=>[p.date,p.value]));}
+    const models=[...new Set(data.series.map(s=>family(s.model)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    const pick=byId('model');pick.replaceChildren();
+    for(const m of models){const opt=sub(pick,'option',m);opt.value=m;}
+    pick.value=models.includes(prev)?prev:models[0]||'';
+    const sources=byId('sources');sources.replaceChildren();
+    for(const source of data.sources||[]){
+      const cell=sub(sources,'div');
+      if(/^https:\/\//.test(source.url)){
+        const a=sub(cell,'a',source.label+' ↗');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';
+      }else sub(cell,'strong',source.label);
+      if(source.checkedAt && Number.isFinite(Date.parse(source.checkedAt))) {
+        const checked=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(source.checkedAt));
+        sub(cell,'small','最近检查　'+checked+' 台北');
+      }
+      if(source.lastDate)sub(cell,'small','最新观测　'+source.lastDate);
+      if(source.note)sub(cell,'small',source.note,source.status==='ok'?'':'old');
+    }
+    byId('content').hidden=false;renderModel();
+  }
+  async function load() {
+    if(loading)return;loading=true;byId('refresh').disabled=true;byId('sync').textContent='正在读取价格…';
+    try{
+      const res=await fetch(endpoint,{credentials:privateMode?'same-origin':'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000),headers:{accept:'application/json'}});
+      if(privateMode && [401,428,403].includes(res.status)){
+        payload=null;byId('content').hidden=true;
+        if(res.status!==403){location.replace(res.status===428?'/change-password':'/login?returnTo=%2Ftrackers%2Fgpu');return;}
+        throw Error('当前账号无权访问 GPU 跟踪。');
+      }
+      if(!res.ok)throw Error('暂时无法读取价格，请稍后刷新。');
+      const data=await res.json();
+      if(!Array.isArray(data.series)||!data.series.length||!data.series.every(s=>s.id && typeof s.model==='string'&&Array.isArray(s.points)))throw Error('暂无可读取的 GPU 价格。');
+      render(data);byId('notice').hidden=true;byId('sync').textContent=privateMode?'已读取 Portal 记录':'已读取最新行情';lastRead=Date.now();
+    }catch(err){byId('sync').textContent=payload?'显示上次读取的记录':'';byId('notice').textContent=err.message||'读取失败，请稍后刷新。';byId('notice').hidden=false;}
+    finally{loading=false;byId('refresh').disabled=false;}
+  }
+  byId('model').onchange=renderModel;byId('refresh').onclick=load;byId('history-section').ontoggle=renderHistory;
+  byId('more').onclick=()=>{historyRows+=60;renderHistory();};
+  for(const button of document.querySelectorAll('[data-days]'))button.onclick=()=>{days=Number(button.dataset.days);updateRange();};
+  const observer=new ResizeObserver(()=>{if(payload)renderChart();});observer.observe(svg.parentElement);
+  function whenVisible(){if(!document.hidden&&Date.now()-lastRead>60000)load();}
+  document.addEventListener('visibilitychange',whenVisible);window.addEventListener('pageshow',e=>{if(e.persisted)load();});
+  setInterval(whenVisible,15*60000);load();
+})("https://research.castoramoney.com/api/market-data/gpu",false);</script></body></html>
