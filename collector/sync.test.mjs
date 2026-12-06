@@ -186,7 +186,8 @@ test('replays paged rankings, joins reviewed issuer evidence and preserves indep
     '<p>This is a weekly feature listing the Top 10 announced funding rounds in the U.S. </p>'+
     '<p>1. TerraFirma, $290M, construction: TerraFirma raised $290 million in Series B funding for construction robots.</p>'+
     '<p>2(tied) Cloud B, $200M, AI infrastructure: Cloud B raised over $200 million in Series G funding.</p>'+
-    '<p>2(tied) Cloud C, $200M, AI: Cloud C received $200 million in undisclosed financing.</p>');
+    '<p>2(tied) Cloud C, $200M, AI: Cloud C received $200 million in undisclosed financing.</p>'+
+    '<p>4. Nuvacore, $200M, AI: Nuvacore secured $200 million in new funding.</p>');
   const newer=makePost('https://news.crunchbase.com/venture/test-terms/','2026-11-20','The Week’s 10 Biggest Funding Rounds',
     '<p>This is a weekly feature listing the Top 10 announced funding rounds in the U.S. </p>'+
     '<p>1. TerraFirma, $290M, construction: TerraFirma received $290 million in new financing.</p>');
@@ -211,7 +212,13 @@ test('replays paged rankings, joins reviewed issuer evidence and preserves indep
   assert.equal(equity.periodBasis,'publication_week');
   assert.equal(equity.periodStart,undefined);
   assert.equal(equity.coverage,'identified_sample');
-  assert.equal(equity.observedRankedEvents,3);
+  assert.equal(equity.observedRankedEvents,4);
+  const proposed=merged.deals.find(d=>d.company==='Nuvacore');
+  assert.equal(proposed.amountBasis,'commitment');
+  assert.equal(proposed.amountQualifier,'greater_than');
+  assert.equal(proposed.primaryAmountVerified,false);
+  assert.ok(early.excludedDealIds.includes(proposed.id));
+  assert.ok(!early.unresolvedDealIds.includes(proposed.id));
   assert.deepEqual(point('ai_infra_funding','2026-12-04'),manual);
   assert.equal(point('ai_early_count','2026-11-20').value,null);
   assert.deepEqual(point('ai_early_count','2026-10-09'),original);
