@@ -124,22 +124,23 @@ function classify(title: string, text: string, sector: string): Row {
 
 export function parseFundingWeekly(article: Article): { window: Window | null; complete: boolean; rows: Row[]; issue?: string } {
   const window = sampleWindow(article.html), rows: Row[] = [];
-  if (!/10 Biggest Funding Rounds/i.test(article.title) || !window) return { window, complete: false, rows, issue: '无法确认明确的美国周榜和周六至周五窗口' };
+  const usRankedFeature = /weekly feature.{0,100}top\s*10 announced funding rounds in the U\.?S\.?(?:\s|$)/i.test(plain(article.html));
+  if (!/10 Biggest Funding Rounds/i.test(article.title) || (!window && !usRankedFeature)) return { window, complete: false, rows, issue: '无法确认美国融资榜单或其样本范围' };
   const blocks = [...article.html.matchAll(/<(p|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/gi)];
   for (let i = 0; i < blocks.length; i++) {
     const text = plain(blocks[i][2]);
-    const m = text.match(/^(\d{1,2})\.\s*(?:\(tied\)\s*)?(.+?),\s*((?:US\s*)?\$[\d,.]+\s*(?:billion|million|bn|[bm]))\s*,\s*([^:]+):\s*(.*)$/i);
+    const m = text.match(/^(\d{1,2})\s*(?:\(tied\)\s*)?\.\s*(?:\(tied\)\s*)?(.+?),\s*((?:US\s*)?\$[\d,.]+\s*(?:billion|million|bn|[bm]))\s*,\s*([^:]+):\s*(.*)$/i);
     if (!m) continue;
     const rank = Number(m[1]); if (rank < 1 || rank > 10) continue;
     let body = m[5];
-    if (!body && blocks[i + 1] && !/^\d{1,2}\./.test(plain(blocks[i + 1][2]))) body = plain(blocks[i + 1][2]);
+    if (!body && blocks[i + 1] && !/^\d{1,2}\s*(?:\(tied\)\s*)?\./i.test(plain(blocks[i + 1][2]))) body = plain(blocks[i + 1][2]);
     const amount = money(m[3]); if (!amount || !body || /(?:C\$|A\$|HK\$|S\$|€|£|Canadian dollars|Australian dollars)/i.test(text)) continue;
     rows.push({ company: m[2].trim(), amountUsdM: amount.value, reportedHeadlineAmountUsdM: amount.value, currency: 'USD',
       sampleRank: rank, ...classify(m[3], body, m[4].trim()), disclosureExcerpt: body.slice(0, 180) });
   }
   const unique = new Set(rows.map(row => identity(row.company)));
   const complete = rows.length >= 10 && rows.length <= 20 && unique.size === rows.length && rows[0]?.sampleRank === 1 && rows.every((row, i) => i === 0 || row.sampleRank === rows[i - 1].sampleRank || row.sampleRank === i + 1);
-  return { window, rows, complete, ...(!complete ? { issue: '排名未完整解析，保留周度缺口' } : {}) };
+  return { window, rows, complete: !!window && complete, ...(!window ? { issue: '来源未列完整样本起止日期' } : !complete ? { issue: '排名未完整解析，保留周度缺口' } : {}) };
 }
 
 function releaseBody(html: string): string {
@@ -259,14 +260,30 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
   for (const article of ordered) {
     if (/10 Biggest Funding Rounds/i.test(article.title)) {
       const parsed = parseFundingWeekly(article);
-      if (!parsed.window || parsed.window.end > now.slice(0, 10) || parsed.window.end > article.publishedAt.slice(0, 10)) {
+      const reportDate = article.publishedAt.slice(0, 10);
+      if ((!parsed.window && !parsed.rows.length) || (parsed.window && (parsed.window.end > now.slice(0, 10) || parsed.window.end > reportDate))) {
         result('美国十大融资周榜', 'warning', parsed.issue || '周窗口与发布日期不符；未追加历史。', article.url); continue;
       }
       const sourceRow = source(article), ranked: Row[] = [];
+      // When the article omits its sample dates, use recency only to find
+      // corroborating disclosures. It is never a stored sampling window.
+      const matchingWindow = parsed.window || { start: new Date(Date.parse(reportDate) - 6 * 86400000).toISOString().slice(0, 10), end: reportDate };
       for (const row of parsed.rows) {
-        const prior = resolvePrior(row, parsed.window, article.url, allDeals, [...snapshot.sources, ...sources]);
+        const prior = resolvePrior(row, matchingWindow, article.url, allDeals, [...snapshot.sources, ...sources]);
         const sameAmount = !prior || (prior.reportedHeadlineAmountUsdM ?? prior.amountUsdM) === row.amountUsdM;
         if (prior && !sameAmount) { result('融资披露冲突', 'warning', `${row.company} 周榜金额与已有记录不同，保留人工记录，等待核对。`, article.url); parsed.complete = false; ranked.push(prior); continue; }
+        if (!parsed.window) {
+          if (prior) { ranked.push(prior); continue; }
+          const disclosed = { ...row, id: `auto-cb-disclosure-${hash(canonical(article.url))}-${slug(row.company)}`,
+            announcementDate: null, cashDate: null, reportDate, dateBasis: 'report_date',
+            sourceWindowStart: null, sourceWindowEnd: null, sampleKind: 'daily_disclosure',
+            geography: 'US', status: 'reported', collector: 'public_funding_v1',
+            sourceId: sourceRow.id, rankedSourceId: sourceRow.id, primarySourceId: null, primaryAmountVerified: false,
+            includeInNewEquity: false, disclosureUrls: [canonical(article.url)],
+            note: [row.note, '按报道日记录。来源未列该榜单的统计起止日期，未纳入周合计。'].filter(Boolean).join(' ') };
+          deals.push(disclosed); allDeals.push(disclosed); ranked.push(disclosed);
+          continue;
+        }
         const human = prior && prior.collector !== 'public_funding_v1';
         const merged = human ? prior : { ...row, ...(prior || {}), id: prior?.id || `auto-cb-${parsed.window.end}-${slug(row.company)}`,
           company: row.company, cashDate: null, announcementDate: prior?.announcementDate || null, reportDate: article.publishedAt.slice(0, 10),
@@ -278,6 +295,10 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
           disclosureUrls: [...new Set([...(prior?.disclosureUrls || []), canonical(article.url)])] };
         ranked.push(merged);
         if (!human && JSON.stringify(prior) !== JSON.stringify(merged)) { deals.push(merged); const index = allDeals.findIndex(d => d.id === merged.id); if (index >= 0) allDeals[index] = merged; else allDeals.push(merged); }
+      }
+      if (!parsed.window) {
+        result('美国十大融资周榜', 'warning', `按报道日保留 ${ranked.length} 条融资披露；未提供明确的周统计起止日期，周度合计留空。`, article.url, reportDate);
+        continue;
       }
       const classified = ranked.every(row => row.collector !== 'public_funding_v1' || row.classificationResolved);
       const existingHistory = (snapshot.history || []).some(s => ['us_funding', 'ai_infra_funding', 'ai_early_count'].includes(s.id) && s.points.some(p => p.date === parsed.window!.end));

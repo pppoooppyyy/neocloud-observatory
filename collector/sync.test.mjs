@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { collectFunding } from './funding-collectors.ts';
+import { validatePatch as validateFundingPatch } from './metrics.ts';
 import assert from 'node:assert/strict';
 import { runDaily, SNAPSHOT_URL, UPDATE_URL } from '../scripts/collect-daily.mjs';
 
@@ -98,4 +100,33 @@ test('invalid snapshot and invalid collected fields are rejected before writing'
 
 test('unconfirmed HTTP 200 response cannot be reported as a saved revision', async () => {
   await assert.rejects(runDaily({ ...baseOptions, fetcher: async url => url === SNAPSHOT_URL ? Response.json(seed()) : response('success', 7) }), /未确认新的快照修订/);
+});
+
+
+test('US rankings without source dates retain reported deals, tied ranks and qualified amounts without creating a weekly total', async () => {
+  const articleUrl = 'https://news.crunchbase.com/venture/weekly-sample/';
+  const published = '2026-12-04';
+  const ranks = ['1 (tied).','1 (tied).','3.','4.','5.','6. (tied)','6. (tied)','8 (tied).','8 (tied).','10.'];
+  const names = ranks.map((_,i) => `Example ${i+1}`);
+  const html = '<p>This is a weekly feature that runs down the week’s Top 10 announced funding rounds in the U.S. </p>' +
+    ranks.map((rank,i)=>`<p><strong>${rank} <a>${names[i]}</a>, $10M, AI infrastructure:</strong> ${names[i]} raised ${i===1?'over ':''}$10 million in Series G funding.</p>`).join('');
+  const post = {link:articleUrl,date_gmt:published+'T18:00:00',title:{rendered:'The Week’s 10 Biggest Funding Rounds: Sample'},content:{rendered:html}};
+  const fakeFetch = async url => url.includes('wp-json') ? Response.json([post]) : new Response('<rss><channel></channel></rss>');
+  const previous = {id:'official-existing',company:names[0],amountUsdM:10,sourceId:'known',announcementDate:'2026-12-02',primaryAmountVerified:true,transactionType:'primary_equity'};
+  const oldRound = {...previous,id:'earlier-round',company:names[1],announcementDate:'2026-09-01'};
+  const state = {sources:[{id:'known',url:'https://example.com/release'}],deals:[previous,oldRound],events:[],history:[]};
+  const options = {fetch:fakeFetch,now:'2026-12-06T12:00:00Z'};
+  const {patch,results} = await collectFunding(state,options);
+  assert.equal(validateFundingPatch(patch),null);
+  assert.equal(patch.deals.length,9);
+  assert.equal(patch.history,undefined);
+  assert.deepEqual(patch.deals.map(r=>r.sampleRank),[1,3,4,5,6,6,8,8,10]);
+  assert.equal(patch.deals[0].amountQualifier,'greater_than');
+  assert.ok(patch.deals.every(r=>r.reportDate===published && r.dateBasis==='report_date' && r.announcementDate===null && r.sourceWindowStart===null && r.sourceWindowEnd===null && !r.includeInNewEquity && !r.primaryAmountVerified));
+  assert.ok(results.some(r=>r.latestDate===published && r.detail.includes('10 条融资披露')));
+  const next = {...state,sources:[...state.sources,...patch.sources],deals:[...state.deals,...patch.deals]};
+  assert.equal((await collectFunding(next,options)).patch.deals,undefined);
+  const foreign = {...post,content:{rendered:html.replace('in the U.S.', 'across Europe.')}};
+  const other = await collectFunding(state,{...options,fetch:async url=>url.includes('wp-json')?Response.json([foreign]):new Response('<rss><channel></channel></rss>')});
+  assert.equal(other.patch.deals,undefined);
 });
