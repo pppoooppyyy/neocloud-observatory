@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bqs5h2BqiFtK4cy8gHTWWKWl+q4hclA0Ba9JkzBpFnc='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的 GPU 租赁价格与历史走势。"><title>GPU 租赁价格 · Neocloud 观察台</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dkYlvFgzqsrHTQltGDqagGFLVgE4MVNOLxkmIgenPj0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的 GPU 租赁价格与历史走势。"><title>GPU 租赁价格 · Neocloud 观察台</title>
 <style>
 :root{color-scheme:light;--page:#f6f2ea;--paper:#fffdf8;--ink:#27261f;--muted:#655f54;--line:#d9d1c4;--brand:#9c432e;--serif:"Iowan Old Style",Baskerville,"Songti SC",Georgia,serif;--sans:"Avenir Next","Hiragino Sans GB","PingFang SC",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}a{color:var(--brand);text-underline-offset:3px}button,select,summary,input{cursor:pointer}button,select{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:6px 11px}button:hover,select:hover{border-color:var(--brand)}button[aria-pressed=true]{background:#37382e;border-color:#37382e;color:white}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid var(--brand);outline-offset:3px}.wrap{width:min(1190px,calc(100% - 72px));margin:auto}
@@ -24,7 +24,9 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
   const order = ['ornn', 'mercatus', 'silicon', 'semianalysis'];
   const names = {ornn:'Ornn',mercatus:'Mercatus',silicon:'Silicon Data',semianalysis:'SemiAnalysis'};
   const colors = {ornn:'#9e4031',mercatus:'#2c6285',silicon:'#29705d',siliconHyper:'#814f84',semianalysis:'#916500'};
-  const fmt = n => n == null ? '—' : n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+  const fmt = (value, sourceId) => value == null ? '—' : value.toLocaleString('en-US',{
+    minimumFractionDigits:2, maximumFractionDigits:sourceId === 'mercatus' ? 2 : 4,
+  });
   const epoch = s => Date.parse(s + 'T00:00:00Z');
   const iso = n => new Date(n).toISOString().slice(0,10);
   const today = () => iso(Date.now() + 8*3600000);
@@ -48,7 +50,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
     swatch.style.background=color(s);name.append(s.provider);sub(name,'small',s.model+' · '+basis(s),'mobile-spec');
     const spec=sub(tr,'td',s.model);sub(spec,'small',basis(s),'detail');
     const last=s.points.at(-1);
-    sub(tr,'td',fmt(last?.value),'num quote');
+    sub(tr,'td',fmt(last?.value,s.sourceId),'num quote');
     const cell=sub(tr,'td',last?.date || '—');
     const age=last ? Math.round((epoch(today())-epoch(last.date))/dayMs) : 0;
     if(age>5)sub(cell,'small',age+' 天前','detail old');
@@ -93,7 +95,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
     if(!date)return;
     const dt=sub(readout,'time',date);dt.dateTime=date;
     for(const s of selected) {
-      const span=sub(readout,'span',label(s)+' '+fmt(s.byDate.get(date)));span.style.color=color(s);
+      const span=sub(readout,'span',label(s)+' '+fmt(s.byDate.get(date),s.sourceId));span.style.color=color(s);
     }
     if(pointerDate&&geometry){
       const x=geometry.x(epoch(date));pointerDate.setAttribute('x1',x);pointerDate.setAttribute('x2',x);
@@ -159,7 +161,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
     const open=byId('history-section').open; if(!open)return;
     const head=byId('days-head'),body=byId('days-body');head.replaceChildren();body.replaceChildren();
     const row=sub(head,'tr');sub(row,'th','数据日期');for(const s of selected)sub(row,'th',label(s));
-    for(const date of dates.slice(-historyRows).reverse()){const tr=sub(body,'tr');sub(tr,'td',date);for(const s of selected)sub(tr,'td',fmt(s.byDate.get(date)));}
+    for(const date of dates.slice(-historyRows).reverse()){const tr=sub(body,'tr');sub(tr,'td',date);for(const s of selected)sub(tr,'td',fmt(s.byDate.get(date),s.sourceId));}
     byId('more').hidden=historyRows>=dates.length;
   }
   function renderContracts(){
