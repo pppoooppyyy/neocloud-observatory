@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runDaily, SNAPSHOT_URL, UPDATE_URL } from '../scripts/collect-daily.mjs';
+import { collectIndices } from './collectors.ts';
+import { mergeSnapshot, validatePatch } from './metrics.ts';
 
 const NOW = '2026-10-15T02:00:00Z';
 const TOKEN = 'test-only-monitor-token';
@@ -19,6 +21,39 @@ function response(status = 'success', revision = 8) {
   return Response.json({ status, revision, summary: 'Saved public observations' });
 }
 const baseOptions = { token: TOKEN, now: () => new Date(NOW), collector: async () => observations() };
+
+function ornnSeed() {
+  const snapshot = seed();
+  snapshot.sources = [{ id: 'ornn', name: 'Ornn OCPI', kind: 'index', url: 'https://dashboard.ornnai.com/' }];
+  snapshot.series = [{ ...snapshot.series[0], id: 'ornn-h200', model: 'H200', label: 'Ornn · H200',
+    sourceId: 'ornn', points: [{ date: '2024-04-01', value: 2 }] }];
+  return snapshot;
+}
+
+test('Ornn handles legacy and US midnight settlement clocks without shifting or filling missing dates', async t => {
+  const old = ornnSeed();
+  const rows = [
+    ['2024-10-27T20:00:00Z', 4],
+    ['2024-11-03T04:00:00Z', 5],
+    ['2024-11-04T05:00:00Z', 6],
+  ];
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    success: true, gpu_type: 'H200',
+    data: rows.map(([timestamp, index_value]) => ({ timestamp, index_value })),
+  }));
+  const patch = await collectIndices(old);
+  assert.equal(validatePatch({ series: patch.series }), null);
+  assert.equal(patch.results[0].latestDate, '2024-11-04');
+  const merged = mergeSnapshot(old, { series: patch.series });
+  assert.deepEqual(merged.series[0].points.map(p => p.date),
+    ['2024-04-01', '2024-10-28', '2024-11-03', '2024-11-04']);
+  assert.equal(merged.series[0].sourceUpdatedAt, '2024-11-04');
+  assert.equal((await collectIndices(merged)).updatedCount, 0);
+  rows.push(['2024-11-03T21:00:00Z', 7]); // Same Taipei date as the 05:00Z print.
+  const invalid = await collectIndices(merged);
+  assert.equal(invalid.series.length, 0);
+  assert.match(invalid.results[0].detail, /重复/);
+});
 
 test('submits expected revision and dates, sends token only to the fixed update endpoint', async () => {
   const calls = [];
