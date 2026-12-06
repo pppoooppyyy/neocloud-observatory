@@ -274,6 +274,14 @@ const reviewedRankedRounds: RankedEvidence[] = [
       {name:'TerraFirma · Technology',url:'https://terrafirma.inc/',description:'发行人说明其工程软件使用人工智能，配合遥控与自主机械施工。'}] },
 ];
 const weeklyMetrics = ['us_funding','ai_infra_funding','ai_early_count'] as const;
+function changedFields(previous: Row, current: Row, keys: string[]): boolean {
+  return keys.some(key => {
+    const left=previous[key], right=current[key];
+    if (Array.isArray(left) && Array.isArray(right))
+      return left.length!==right.length || left.some((value,index)=>value!==right[index]);
+    return left!==right;
+  });
+}
 function rankedPoint(metric:typeof weeklyMetrics[number], ranked:Row[], complete:boolean, reportDate:string, window:Window|null, sourceId:string) {
   const included:Row[]=[], unresolved:Row[]=[];
   for (const d of ranked) {
@@ -448,8 +456,8 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
           disclosureUrls:[...new Set([...(prior?.disclosureUrls || []),canonical(article.url),...references.map(r=>r.url)])]};
         // Compare fields available through the collection API rather than raw
         // excerpts, which the read projection may omit on every poll.
-        const fields=['company','amountUsdM','reportedHeadlineAmountUsdM','dateBasis','sourceWindowStart','sourceWindowEnd','rankedSourceId','reportDate','sampleKind','sampleRank','round','category','stage','neocloudScope','transactionType','amountBasis','amountQualifier','includeInNewEquity','reportedSingleRoundEquity','classificationResolved','primarySourceId','primaryAmountVerified'];
-        if (!prior || fields.some(key=>prior[key]!==merged[key])) {
+        const fields=['company','amountUsdM','reportedHeadlineAmountUsdM','dateBasis','sourceWindowStart','sourceWindowEnd','rankedSourceId','reportDate','sampleKind','sampleRank','round','category','stage','neocloudScope','transactionType','amountBasis','amountQualifier','includeInNewEquity','reportedSingleRoundEquity','classificationResolved','primarySourceId','primaryAmountVerified','subsector','classificationBasis','transactionEvidence','note','disclosureUrls'];
+        if (!prior || changedFields(prior,merged,fields)) {
           deals.push(merged);if (prior) allDeals[allDeals.indexOf(prior)]=merged;else allDeals.push(merged);
         }
         ranked.push(merged);
@@ -461,8 +469,9 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
         const current=snapshot.history?.find(h=>h.id===id)?.points.find(p=>p.date===point.date);
         // Manual and previously verified archived aggregates retain precedence.
         if (current && (current.kind!=='ranked_funding_sample_v2' || current.sourceId!==sourceRow.id)) continue;
-        if (!current || current.value!==point.value || current.note!==point.note || JSON.stringify(current.dealIds)!==JSON.stringify(point.dealIds)
-          || JSON.stringify(current.excludedDealIds)!==JSON.stringify(point.excludedDealIds)) series.points.push(point);
+        // Revalidate all evidence, membership and period fields even when the
+        // numerical total or the number of unresolved members is unchanged.
+        if (!current || changedFields(current,point,[...Object.keys(point),'periodStart','periodEnd'])) series.points.push(point);
       }
       result('美国十大融资周榜',parsed.rankingComplete && !conflicts ? 'success' : 'warning',`${parsed.window ? `${parsed.window.start}—${parsed.window.end}` : '按榜单刊发周'}：核对 ${ranked.length} 个排名成员，按指标分别记录已识别样本。`,article.url,parsed.window?.end || reportDate);
       continue;
