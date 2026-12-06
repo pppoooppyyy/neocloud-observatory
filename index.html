@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dkYlvFgzqsrHTQltGDqagGFLVgE4MVNOLxkmIgenPj0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的 GPU 租赁价格与历史走势。"><title>GPU 租赁价格 · Neocloud 观察台</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YOQ0VtjKbJj5kEl9IIjgDb7yyQ77akMGyOf6ynFSIlM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://research.castoramoney.com; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/svg+xml" href="./favicon.svg"><meta name="description" content="跟踪算力市场的 GPU 租赁价格、CDS 与融资成本，以及 AI 融资事件。"><title>Neocloud 观察台</title>
 <style>
 :root{color-scheme:light;--page:#f6f2ea;--paper:#fffdf8;--ink:#27261f;--muted:#655f54;--line:#d9d1c4;--brand:#9c432e;--serif:"Iowan Old Style",Baskerville,"Songti SC",Georgia,serif;--sans:"Avenir Next","Hiragino Sans GB","PingFang SC",Arial,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}a{color:var(--brand);text-underline-offset:3px}button,select,summary,input{cursor:pointer}button,select{border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:6px 11px}button:hover,select:hover{border-color:var(--brand)}button[aria-pressed=true]{background:#37382e;border-color:#37382e;color:white}button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:2px solid var(--brand);outline-offset:3px}.wrap{width:min(1190px,calc(100% - 72px));margin:auto}
 header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-height:59px;display:flex;align-items:center;gap:21px}nav a{text-decoration:none}nav a:first-child{font:600 21px var(--serif);color:var(--ink)}nav a:last-child{margin-left:auto}main{padding:36px 0 48px}h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.2}h1{font-size:clamp(32px,5vw,52px);margin:0 0 11px}h2{font-size:24px;margin:0}p{margin:0}.intro,.meta,.chart-unit{color:var(--muted)}.intro{font-size:15px}.toolbar,.chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.toolbar{margin:26px 0 12px}.toolbar label,.range{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar select{font-weight:650;min-width:112px}.refresh{display:flex;align-items:center;gap:12px}.meta{font-size:13px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin-bottom:17px}.pad{padding:20px 24px}.table-scroll{overflow-x:auto;overscroll-behavior-x:contain}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{border-bottom:1px solid #e7e1d8;padding:10px 15px}th{color:var(--muted);font-size:12px;font-weight:600;background:#f5f2ec;white-space:nowrap}thead th:first-child,tbody td:first-child{padding-left:24px}tr:last-child td{border-bottom:0}.num{text-align:right;white-space:nowrap}.quote{font-size:20px;font-weight:650}.quotes td:nth-child(4){white-space:nowrap}.swatch{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}.source-name{font-weight:650;white-space:nowrap}.mobile-spec{display:none}.detail{display:block;color:var(--muted);font-size:12px}.old{color:#924b22}.diff-up{color:#97513d}.diff-down{color:#386951}.chart-head{margin-bottom:10px}.range{gap:4px}.range button{font-size:13px;min-width:42px}.legend{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 7px}.legend label{font-size:13px;display:flex;align-items:center;gap:5px;cursor:pointer}.legend input{width:16px;height:16px;margin:0}.chart-unit{font-size:12px}.plot{width:100%;height:260px;display:block;touch-action:pan-y}.readout{display:flex;gap:4px 14px;flex-wrap:wrap;min-height:22px;font-size:13px;align-items:center}.readout time{font-weight:650}.readout span{white-space:nowrap}.chart-empty{padding:32px 0;color:var(--muted)}details summary{padding:14px 23px;font-weight:650}details .pad{padding-top:4px}.notes{color:var(--muted);font-size:13px}.notice{padding:13px 16px;background:#f5ead9;color:#603f22;border-radius:4px;margin:10px 0}.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px 18px}.sources a{font-size:14px}.sources small{display:block;color:var(--muted);font-size:12px;line-height:1.6}.sources .old{color:#924b22}.hidden,[hidden]{display:none!important}.more{margin:10px 24px}.history th:not(:first-child),.history td:not(:first-child){text-align:right}
 @media(max-width:700px){.wrap{width:calc(100% - 30px)}main{padding:22px 0}.pad{padding:15px}.toolbar{margin-top:20px}.refresh{gap:6px}.table-scroll thead th:first-child,.table-scroll tbody td:first-child{padding-left:12px}th,td{padding:8px 9px}.quotes{min-width:0}.quotes th,.quotes td{padding-left:5px;padding-right:5px}.quotes th:nth-child(2),.quotes td:nth-child(2){display:none}.quotes thead th:first-child,.quotes tbody td:first-child{padding-left:9px}.quotes th{font-size:11px;white-space:normal}.quotes td:nth-child(4),.quotes td:nth-child(5){font-size:12px}.quotes .mobile-spec{display:block;white-space:normal;font-weight:400;line-height:1.25;font-size:10px;margin-top:3px;color:var(--muted)}.quotes .swatch{width:7px;height:7px;margin-right:4px}.plot{height:225px}.chart-head{align-items:flex-start}.legend{gap:6px 10px}.range button{min-width:38px;padding:5px}.detail{max-width:164px}.source-name{font-size:13px}.quote{font-size:18px}nav{flex-wrap:wrap;gap:3px 10px;min-height:50px;padding:7px 0}nav a{font-size:12px;white-space:nowrap}nav a:first-child{font-size:16px}nav a:last-child{margin-left:0}.intro{max-width:36em}.chart-head h2{font-size:21px}details summary{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head><body><header><nav class="wrap" aria-label="导航"><a href="./">Neocloud 观察台</a><a href="https://research.castoramoney.com/trackers/gpu">Research Portal ↗</a><a href="https://research.castoramoney.com/themes/ai_compute#credit">CDS 与融资成本 ↗</a></nav></header>
-<main class="wrap"><h1>GPU 租赁价格</h1><p class="intro">按型号比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的每日租赁价格。</p>
+.public-nav{gap:20px}.market-tabs{display:flex;gap:10px;align-items:center}.public-nav .market-tabs a{padding:6px 10px;font:600 14px var(--sans);color:var(--muted);border-bottom:2px solid transparent;margin:0;white-space:nowrap}.public-nav .market-tabs a[aria-current]{color:var(--brand);border-color:var(--brand)}.public-nav .market-tabs a:hover{color:var(--brand)}@media(max-width:620px){.public-nav{gap:4px 10px;min-height:56px}.public-nav .site-name{font-size:16px}.market-tabs{gap:1px}.public-nav .market-tabs a{font-size:12px;padding:7px 5px}}</style></head><body><header><nav class="wrap public-nav" aria-label="导航"><a class="site-name" href="./">Neocloud 观察台</a><div class="market-tabs"><a data-page="gpu" href="#indices">GPU 价格</a><a data-page="credit" href="#credit">CDS 与融资成本</a><a data-page="funding" href="#funding">融资事件</a></div></nav></header>
+<main class="wrap" id="gpu-page" hidden><h1>GPU 租赁价格</h1><p class="intro">按型号比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 的每日租赁价格。</p>
 <div class="toolbar"><label>GPU 型号 <select id="model" aria-label="GPU 型号"></select></label><div class="refresh"><span id="sync" class="meta" role="status">正在读取价格…</span><button type="button" id="refresh">刷新</button></div></div>
 <p id="notice" class="notice" role="alert" hidden></p>
 <div id="content" hidden>
@@ -17,7 +17,43 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
 <div class="legend" id="legend" role="group" aria-label="显示曲线"></div><p class="chart-unit">美元／GPU 小时</p><svg id="plot" class="plot" role="img" aria-label="所选型号每日价格走势，逐日记录见下表" tabindex="0"></svg><p id="chart-empty" class="chart-empty" hidden></p><div class="readout" id="readout"></div></section>
 <details class="panel" id="history-section"><summary>逐日价格明细</summary><div class="table-scroll" tabindex="0" aria-label="逐日价格"><table class="history"><thead id="days-head"></thead><tbody id="days-body"></tbody></table></div><button type="button" class="more" id="more" hidden>显示更多日期</button></details>
 <details class="panel" id="contract-section" hidden><summary id="contract-summary"></summary><div class="pad notes">SemiAnalysis 合约调查按原报告期展示第 25 至 75 百分位价格，单位为美元／GPU 小时。</div><table><thead><tr><th>报告期</th><th class="num">P25</th><th class="num">P75</th></tr></thead><tbody id="contracts"></tbody></table></details>
-<details class="panel"><summary>来源与每日更新</summary><div class="pad sources" id="sources"></div></details></div></main><script>(function gpuBrowser(endpoint, privateMode) {
+<details class="panel"><summary>来源与每日更新</summary><div class="pad sources" id="sources"></div></details></div></main><main class="wrap" id="market-page" hidden></main><noscript>请启用 JavaScript 以读取最新行情。</noscript><script>(function publicMarketRouter(startGpu, endpoint, marketScript, marketStyles) {
+  const gpu = document.getElementById('gpu-page');
+  const market = document.getElementById('market-page');
+  let gpuStarted = false, marketModule, marketLoading, active;
+  function render() {
+    const hash = location.hash.slice(1);
+    active = hash==='credit'||hash==='cds'?'credit':hash==='funding'?'funding':'gpu';
+    const title = active==='credit'?'CDS 与融资成本':active==='funding'?'融资事件':'GPU 租赁价格';
+    document.title = title+' · Neocloud 观察台';
+    for (const tab of document.querySelectorAll('a[data-page]')) {
+      if (tab.dataset.page===active) tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+    market.hidden = active==='gpu'; gpu.hidden = !market.hidden;
+    if (active==='gpu') {
+      if(marketModule) marketModule.renderMarket(market,null);
+      if(!gpuStarted) { gpuStarted=true;startGpu(endpoint,false); }
+      return;
+    }
+    if(marketModule) { marketModule.renderMarket(market,active);return; }
+    if(marketLoading)return;
+    market.textContent='正在读取'+title+'…';
+    if(!document.getElementById('market-styles')) {
+      const css=document.createElement('link');
+      css.id='market-styles';css.rel='stylesheet';css.href=marketStyles;document.head.append(css);
+    }
+    marketLoading=import(marketScript).then(module=>{
+      marketModule=module;
+      if(active!=='gpu')module.renderMarket(market,active);
+    }).catch(()=>{
+      market.textContent='页面暂时无法加载。 ';
+      const retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=render;market.append(retry);
+    }).finally(()=>{marketLoading=null;});
+  }
+  window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
+  render();
+})(function gpuBrowser(endpoint, privateMode) {
   const byId = id => document.getElementById(id);
   const svg = byId('plot');
   const dayMs = 86400000;
@@ -219,7 +255,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}nav{min-heigh
   byId('more').onclick=()=>{historyRows+=60;renderHistory();};
   for(const button of document.querySelectorAll('[data-days]'))button.onclick=()=>{days=Number(button.dataset.days);updateRange();};
   const observer=new ResizeObserver(()=>{if(payload)renderChart();});observer.observe(svg.parentElement);
-  function whenVisible(){if(!document.hidden&&Date.now()-lastRead>60000)load();}
-  document.addEventListener('visibilitychange',whenVisible);window.addEventListener('pageshow',e=>{if(e.persisted)load();});
+  function whenVisible(){if(!document.hidden&&(privateMode||!byId('gpu-page').hidden)&&Date.now()-lastRead>60000)load();}
+  document.addEventListener('visibilitychange',whenVisible);window.addEventListener('pageshow',e=>{if(e.persisted)whenVisible();});
   setInterval(whenVisible,15*60000);load();
-})("https://research.castoramoney.com/api/market-data/gpu",false);</script></body></html>
+},"https://research.castoramoney.com/api/market-data/gpu","./assets/credit-funding-CWEmavEw.js","./assets/credit-funding-DcVCx7SY.css");</script></body></html>
