@@ -109,7 +109,7 @@ test('US rankings without source dates retain reported deals, tied ranks and qua
   const ranks = ['1 (tied).','1 (tied).','3.','4.','5.','6. (tied)','6. (tied)','8 (tied).','8 (tied).','10.'];
   const names = ranks.map((_,i) => `Example ${i+1}`);
   const html = '<p>This is a weekly feature that runs down the week’s Top 10 announced funding rounds in the U.S. </p>' +
-    ranks.map((rank,i)=>`<p><strong>${rank} <a>${names[i]}</a>, $10M, AI infrastructure:</strong> ${names[i]} raised ${i===1?'over ':''}$10 million in Series G funding.</p>`).join('');
+    ranks.map((rank,i)=>`<p><strong>${rank} <a>${names[i]}</a>, $10M, AI infrastructure:</strong> ${names[i]} raised ${i===1?'over ':''}$10 million in ${i===8?'equity and debt financing':'Series G funding'}.</p>`).join('');
   const post = {link:articleUrl,date_gmt:published+'T18:00:00',title:{rendered:'The Week’s 10 Biggest Funding Rounds: Sample'},content:{rendered:html}};
   const fakeFetch = async url => url.includes('wp-json') ? Response.json([post]) : new Response('<rss><channel></channel></rss>');
   const previous = {id:'official-existing',company:names[0],amountUsdM:10,sourceId:'known',announcementDate:'2026-12-02',primaryAmountVerified:true,transactionType:'primary_equity'};
@@ -122,10 +122,17 @@ test('US rankings without source dates retain reported deals, tied ranks and qua
   assert.equal(patch.history,undefined);
   assert.deepEqual(patch.deals.map(r=>r.sampleRank),[1,3,4,5,6,6,8,8,10]);
   assert.equal(patch.deals[0].amountQualifier,'greater_than');
+  const mixed = patch.deals.find(row=>row.company===names[8]);
+  assert.equal(mixed.transactionType,'mixed');
   assert.ok(patch.deals.every(r=>r.reportDate===published && r.dateBasis==='report_date' && r.announcementDate===null && r.sourceWindowStart===null && r.sourceWindowEnd===null && !r.includeInNewEquity && !r.primaryAmountVerified));
   assert.ok(results.some(r=>r.latestDate===published && r.detail.includes('10 条融资披露')));
   const next = {...state,sources:[...state.sources,...patch.sources],deals:[...state.deals,...patch.deals]};
   assert.equal((await collectFunding(next,options)).patch.deals,undefined);
+  mixed.transactionType = 'debt';
+  const updated = (await collectFunding(next,options)).patch.deals;
+  assert.equal(updated.length,1);
+  assert.equal(updated[0].id,mixed.id);
+  assert.equal(updated[0].transactionType,'mixed');
   const foreign = {...post,content:{rendered:html.replace('in the U.S.', 'across Europe.')}};
   const other = await collectFunding(state,{...options,fetch:async url=>url.includes('wp-json')?Response.json([foreign]):new Response('<rss><channel></channel></rss>')});
   assert.equal(other.patch.deals,undefined);

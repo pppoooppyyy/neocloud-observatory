@@ -95,7 +95,7 @@ function classify(title: string, text: string, sector: string): Row {
   const roundMatch = roundEvidence.match(/\bSeries\s+([A-H])(?:[ -](\d+))?(?:\s+(extension))?\b/i);
   const round = roundMatch ? `Series ${roundMatch[1].toUpperCase()}${roundMatch[2] || ''}${roundMatch[3] ? ' extension' : ''}` : /pre[- ]seed/i.test(roundEvidence) ? 'Pre-seed' : /\bseed (?:round|funding|financing)/i.test(roundEvidence) ? 'Seed' : 'Undisclosed';
   const stage = /seed/i.test(round) ? 'seed' : /^Series [AB](?:\d)?(?: |$)/.test(round) ? 'early' : /^Series [C-H]/.test(round) ? 'growth' : 'unknown';
-  const equity = /\bequity (?:funding|financing|investment|round)|\b(?:newly issued|new) (?:preferred )?shares\b/i.test(lead) || !!roundMatch || /\bseed (?:funding|round|financing)\b/i.test(lead);
+  const equity = /\bequity (?:funding|financing|investment|round)|\bequity\s+and\s+debt\b|\b(?:newly issued|new) (?:preferred )?shares\b/i.test(lead) || !!roundMatch || /\bseed (?:funding|round|financing)\b/i.test(lead);
   const debt = /\bdebt\b|credit facilit|\bloan\b|convertible notes?|senior notes?/i.test(lead);
   const secondary = /secondary (?:sale|transaction|shares)|purchas(?:e|ing|ed) (?:existing )?shares .{0,60}\bfrom\b|employee liquidity|tender offer/i.test(lead);
   const cumulative = /(?:raised|funding|financing).{0,40}\bto date\b|\bcumulative\b|\btotal (?:funding|financing)\b/i.test(lead) && !/\b(?:new|fresh)\b|\b(?:Series [A-H]|seed)\b/i.test(lead);
@@ -273,15 +273,22 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
         const sameAmount = !prior || (prior.reportedHeadlineAmountUsdM ?? prior.amountUsdM) === row.amountUsdM;
         if (prior && !sameAmount) { result('融资披露冲突', 'warning', `${row.company} 周榜金额与已有记录不同，保留人工记录，等待核对。`, article.url); parsed.complete = false; ranked.push(prior); continue; }
         if (!parsed.window) {
-          if (prior) { ranked.push(prior); continue; }
-          const disclosed = { ...row, id: `auto-cb-disclosure-${hash(canonical(article.url))}-${slug(row.company)}`,
+          const id = `auto-cb-disclosure-${hash(canonical(article.url))}-${slug(row.company)}`;
+          if (prior && (prior.id !== id || prior.collector !== 'public_funding_v1' || prior.primaryAmountVerified || prior.announcementDate)) { ranked.push(prior); continue; }
+          const disclosed: Row = { ...row, id,
             announcementDate: null, cashDate: null, reportDate, dateBasis: 'report_date',
             sourceWindowStart: null, sourceWindowEnd: null, sampleKind: 'daily_disclosure',
             geography: 'US', status: 'reported', collector: 'public_funding_v1',
             sourceId: sourceRow.id, rankedSourceId: sourceRow.id, primarySourceId: null, primaryAmountVerified: false,
             includeInNewEquity: false, disclosureUrls: [canonical(article.url)],
             note: [row.note, '按报道日记录。来源未列该榜单的统计起止日期，未纳入周合计。'].filter(Boolean).join(' ') };
-          deals.push(disclosed); allDeals.push(disclosed); ranked.push(disclosed);
+          // A new parser or corrected source may improve a dated disclosure.
+          // Compare projected fields so transport-only omissions do not rewrite it.
+          if (!prior || ['amountQualifier','round','stage','category','neocloudScope','transactionType','amountBasis','sampleRank','classificationResolved'].some(key => prior[key] !== disclosed[key])) {
+            deals.push(disclosed);
+            if (prior) allDeals[allDeals.indexOf(prior)] = disclosed; else allDeals.push(disclosed);
+          }
+          ranked.push(disclosed);
           continue;
         }
         const human = prior && prior.collector !== 'public_funding_v1';
