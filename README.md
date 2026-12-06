@@ -19,3 +19,9 @@
 在 Portal 源码项目执行 `node node_modules/vite/bin/vite.js build --config public-site/vite.config.mjs`，将 `dist/neocloud-public/` 中的 HTML、assets 和 images 发布到本仓库根目录。行情更新无需重新发布 HTML。
 
 GitHub Actions 通过固定的机器网关使用 `NEOCLOUD_SYNC_TOKEN` 读写该观察台。密钥为仓库 Secret。增量写入按 revision 校验，有并发修订时重试。独立维护任务每 20 天检查仓库活动。采集器测试可用 `node --experimental-strip-types --test collector/*.test.mjs` 运行。
+
+### AI 风投分布
+
+[分布页](https://pppoooppyyy.github.io/neocloud-observatory/#funding-distribution) 的数据由本仓库的 [data/ai-venture-funding.json](data/ai-venture-funding.json) 维护。每日工作流复核最近完整月份，按月补充截至上月的 Agenccy 报告。阶段图的分类笔数、月度标题总数和逐笔表必须一致。来源修订时保留 2026 年 11 月原图版，更新对应月份的来源版。GitHub 提交按当前文件 SHA 写入，并请求刷新 Pages。发布 UI 只同步 HTML、assets 与 images。请保留仓库的 data/ 目录，避免覆盖采集器已核实的新月份和来源修订。
+
+季度结束后，每日任务检查 CB Insights 官方报告目录，再核对新报告的标题和期次，发布报告链接。本机 Codex 的「AI 风投季度报告核对」任务每日台北 17:30 检查新季报，对照全球和 AI 原报表，逐项补充最新季度总额及 YTD 单笔均值、中位数。原始百分位和剔除两家实验室的数列只在同口径明细可核实时更新。更新前保留各表上一期的数值与日期。复核时从 main 最新数据文件开始，保留所有月度版本，为各项填写实际报告期和出处后提交。

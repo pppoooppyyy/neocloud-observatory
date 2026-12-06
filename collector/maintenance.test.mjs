@@ -160,14 +160,18 @@ test('CLI redacts a token even when an underlying thrown error contains it', asy
   }), error => error.code === 1 && error.stderr.includes('[REDACTED]') && !error.stderr.includes(TOKEN) && !error.stdout.includes(TOKEN));
 });
 
-test('maintenance job is independent and alone has write permission; collection keeps read permission and its own secret', async () => {
+test('maintenance and public-data publishing have scoped write access while collection keeps read access and its own secret', async () => {
   const workflow = await readFile(new URL('../.github/workflows/neocloud-daily.yml', import.meta.url), 'utf8');
   const maintenance = /^  maintain-schedule:\n([\s\S]*?)(?=^  [\w-]+:\n|$(?![\s\S]))/m.exec(workflow)?.[1];
-  const collect = /^  collect:\n([\s\S]*)/m.exec(workflow)?.[1];
-  assert.ok(maintenance && collect, 'Both jobs must exist');
+  const collect = /^  collect:\n([\s\S]*?)(?=^  [\w-]+:\n|$(?![\s\S]))/m.exec(workflow)?.[1];
+  const venture = /^  ai-venture-funding:\n([\s\S]*?)(?=^  [\w-]+:\n|$(?![\s\S]))/m.exec(workflow)?.[1];
+  assert.ok(maintenance && collect && venture, 'Expected separate maintenance, collection and market publishing jobs');
   assert.match(workflow, /^permissions:\n  contents: read\s*$/m);
   assert.match(maintenance, /^    permissions:\n      contents: write\s*$/m);
-  assert.equal((workflow.match(/\bcontents:\s*write\b/g) || []).length, 1);
+  assert.equal((workflow.match(/\bcontents:\s*write\b/g) || []).length, 2);
+  assert.match(venture, /^    permissions:\n      contents: write\n      pages: write\s*$/m);
+  assert.doesNotMatch(venture, /NEOCLOUD_SYNC_TOKEN|secrets\./);
+  assert.match(venture, /node scripts\/refresh-ai-venture\.mjs --publish/);
   assert.doesNotMatch(maintenance, /^    needs:/m, 'Maintenance must not depend on collection');
   assert.doesNotMatch(maintenance, /NEOCLOUD_SYNC_TOKEN|secrets\./);
   assert.match(maintenance, /GITHUB_TOKEN:\s*\$\{\{ github\.token \}\}/);

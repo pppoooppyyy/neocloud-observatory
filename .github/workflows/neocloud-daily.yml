@@ -60,3 +60,23 @@ jobs:
         env:
           NEOCLOUD_SYNC_TOKEN: ${{ secrets.NEOCLOUD_SYNC_TOKEN }}
         run: node --experimental-strip-types scripts/collect-daily.mjs
+  ai-venture-funding:
+    if: github.repository == 'pppoooppyyy/neocloud-observatory' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify venture distribution updates
+        run: node --test collector/ai-venture.test.mjs
+      - name: Check published financing reports and update Pages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/refresh-ai-venture.mjs --publish
