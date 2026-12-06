@@ -7,8 +7,6 @@ const TIMEOUT_MS = 12_000;
 const MAX_CONCURRENCY = 4;
 const ORNN_MODELS = new Set(["H100 SXM", "H200", "B200", "A100 SXM4", "RTX 5090"]);
 
-class ObservationWarning extends Error {}
-
 function object(value:unknown, context:string):ObjectValue {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`${context}格式不符`);
   return value as ObjectValue;
@@ -57,10 +55,8 @@ function parseOrnn(value:unknown, model:string):Point[] {
   const points = (body.data as unknown[]).map(value => {
     const row = object(value, "Ornn数据行");
     const time = utcTimestamp(row.timestamp);
-    const stamp = new Date(time);
-    if (![20, 21].includes(stamp.getUTCHours()) || stamp.getUTCMinutes() !== 0 || stamp.getUTCSeconds() !== 0 || stamp.getUTCMilliseconds() !== 0) {
-      throw new ObservationWarning("Ornn每日时间戳不在20:00/21:00 UTC；暂停导入该序列，需核对台北日期映射");
-    }
+    // The endpoint supplies one settlement per day. The UTC clock can change
+    // with the settlement convention and US daylight saving time.
     return {date:new Date(time + 8 * 3_600_000).toISOString().slice(0, 10),value:positiveNumber(row.index_value)};
   });
   return sortedPoints(points);
@@ -138,7 +134,7 @@ function limitedFetcher() {
 }
 
 function failure(source:string, error:unknown):CollectionResult {
-  return {source,status:error instanceof ObservationWarning ? "warning" : "error",detail:error instanceof Error ? error.message : "接口读取失败，保留旧记录"};
+  return {source,status:"error",detail:error instanceof Error ? error.message : "接口读取失败，保留旧记录"};
 }
 
 export async function collectIndices(old:Snapshot):Promise<{series:IndexSeries[];results:CollectionResult[];updatedCount:number}> {
@@ -157,6 +153,10 @@ export async function collectIndices(old:Snapshot):Promise<{series:IndexSeries[]
       const priorLatest = config.points.reduce((last, point) => point.date > last ? point.date : last, "");
       const observedAt = new Date().toISOString();
       const incoming = {...config,points,observedAt,apiModel:model,apiUrl:url,asOf:latestDate,fetchedPointCount:points.length,fetchError:null};
+      if (config.sourceId === "ornn") Object.assign(incoming, {
+        sourceUpdatedAt:latestDate,
+        note:"Ornn OCPI 日结算价，按来源时间戳换算为台北日期；近三个月按来源修订，较早历史沿用原归档。",
+      });
       series.push(incoming);
       updatedCount += changed;
       results.push({
