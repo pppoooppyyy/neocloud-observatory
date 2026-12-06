@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "concentration": [
+    {
+      "period": "2026-Q3",
+      "sourceId": "chart",
+      "rows": [
+        {
+          "label": "Top 1%",
+          "sharePct": 39,
+          "kind": "chart"
+        },
+        {
+          "label": "Top 5%",
+          "sharePct": 60,
+          "kind": "interpolated"
+        },
+        {
+          "label": "Top 15%",
+          "sharePct": 82,
+          "kind": "chart"
+        },
+        {
+          "label": "Top 20%",
+          "sharePct": 85,
+          "kind": "interpolated"
+        },
+        {
+          "label": "All rounds",
+          "sharePct": 100,
+          "kind": "total"
+        }
+      ]
+    }
+  ],
+  "roundSize": [
+    {
+      "period": "2026-Q3",
+      "basis": "YTD",
+      "sourceId": "cb-venture",
+      "rows": [
+        {
+          "label": "AI mean",
+          "usdMillion": 91.3
+        },
+        {
+          "label": "AI median",
+          "usdMillion": 4.7
+        },
+        {
+          "label": "All venture mean",
+          "usdMillion": 49.8
+        },
+        {
+          "label": "All venture median",
+          "usdMillion": 3.4
+        }
+      ]
+    }
+  ],
+  "monthlyStages": [
+    {
+      "period": "2026-11",
+      "snapshotDate": "2026-12-05",
+      "versionLabel": "原图 · 12/05",
+      "sourceKind": "provided-chart",
+      "headlineRounds": 811,
+      "headlineUsdBillion": 28.9,
+      "ventureRounds": 613,
+      "rows": [
+        {
+          "stage": "Pre-seed",
+          "rounds": 115,
+          "sharePct": 18.8,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Seed",
+          "rounds": 261,
+          "sharePct": 42.6,
+          "medianUsdMillion": 5.3
+        },
+        {
+          "stage": "Series A",
+          "rounds": 121,
+          "sharePct": 19.7,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series B",
+          "rounds": 56,
+          "sharePct": 9.1,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series C+",
+          "rounds": 60,
+          "sharePct": 9.8,
+          "medianUsdMillion": null
+        }
+      ],
+      "excluded": [
+        {
+          "stage": "Other",
+          "rounds": 183
+        },
+        {
+          "stage": "Debt",
+          "rounds": 7
+        },
+        {
+          "stage": "Grant",
+          "rounds": 8
+        }
+      ],
+      "breakdownCPlus": [
+        {
+          "stage": "Series C",
+          "rounds": 25
+        },
+        {
+          "stage": "Series D+",
+          "rounds": 19
+        },
+        {
+          "stage": "Growth",
+          "rounds": 16
+        }
+      ],
+      "sourceUrl": "https://agenccy.ai/ai-funding/2026-11/"
+    },
+    {
+      "period": "2026-11",
+      "snapshotDate": "2026-12-06",
+      "versionLabel": "来源页 · 12/06",
+      "sourceKind": "publisher",
+      "headlineRounds": 812,
+      "headlineUsdBillion": 28.9,
+      "ventureRounds": 614,
+      "rows": [
+        {
+          "stage": "Pre-seed",
+          "rounds": 116,
+          "sharePct": 18.9,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Seed",
+          "rounds": 260,
+          "sharePct": 42.3,
+          "medianUsdMillion": 5.3
+        },
+        {
+          "stage": "Series A",
+          "rounds": 121,
+          "sharePct": 19.7,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series B",
+          "rounds": 57,
+          "sharePct": 9.3,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series C+",
+          "rounds": 60,
+          "sharePct": 9.8,
+          "medianUsdMillion": null
+        }
+      ],
+      "excluded": [
+        {
+          "stage": "Other",
+          "rounds": 183
+        },
+        {
+          "stage": "Debt",
+          "rounds": 7
+        },
+        {
+          "stage": "Grant",
+          "rounds": 8
+        }
+      ],
+      "breakdownCPlus": [
+        {
+          "stage": "Series C",
+          "rounds": 25
+        },
+        {
+          "stage": "Series D+",
+          "rounds": 19
+        },
+        {
+          "stage": "Growth",
+          "rounds": 16
+        }
+      ],
+      "sourceUrl": "https://agenccy.ai/ai-funding/2026-11/"
+    }
+  ],
+  "globalVc": [
+    {
+      "period": "2023-Q4",
+      "totalUsdBillion": 70.5,
+      "exOpenAIAnthropicUsdBillion": 68.5,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2024-Q1",
+      "totalUsdBillion": 86.3,
+      "exOpenAIAnthropicUsdBillion": 83.55,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2024-Q2",
+      "totalUsdBillion": 80.5,
+      "exOpenAIAnthropicUsdBillion": 80.5,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2024-Q3",
+      "totalUsdBillion": 70.2,
+      "exOpenAIAnthropicUsdBillion": 70.2,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2024-Q4",
+      "totalUsdBillion": 117.6,
+      "exOpenAIAnthropicUsdBillion": 107,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2025-Q1",
+      "totalUsdBillion": 102.4,
+      "exOpenAIAnthropicUsdBillion": 57.9,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2025-Q2",
+      "totalUsdBillion": 109.5,
+      "exOpenAIAnthropicUsdBillion": 109.5,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2025-Q3",
+      "totalUsdBillion": 122.4,
+      "exOpenAIAnthropicUsdBillion": 109.4,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2025-Q4",
+      "totalUsdBillion": 149.8,
+      "exOpenAIAnthropicUsdBillion": 149.8,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2026-Q1",
+      "totalUsdBillion": 291.5,
+      "exOpenAIAnthropicUsdBillion": 139.5,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2026-Q2",
+      "totalUsdBillion": 219.6,
+      "exOpenAIAnthropicUsdBillion": 154.6,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    },
+    {
+      "period": "2026-Q3",
+      "totalUsdBillion": 187.2,
+      "exOpenAIAnthropicUsdBillion": 177.2,
+      "sourceId": "cb-venture",
+      "exSourceId": "chart"
+    }
+  ],
+  "sources": [
+    {
+      "id": "agenccy",
+      "label": "Agenccy · 月度 AI 融资",
+      "url": "https://agenccy.ai/ai-funding/"
+    },
+    {
+      "id": "cb-venture",
+      "label": "CB Insights · State of Venture Q3 2026（10 月 6 日）",
+      "url": "https://www.cbinsights.com/research/report/state-of-venture-q326/"
+    },
+    {
+      "id": "cb-global-figures",
+      "label": "CB Insights 原报表图版 · 全球融资额第 9 页、单笔规模第 13 和 51 页",
+      "url": "https://2slides.com/gallery/cb-insights-state-of-venture-q3-2026"
+    },
+    {
+      "id": "cb-ai",
+      "label": "CB Insights · State of AI Q3 2026（第 4、9、13 页）",
+      "url": "https://www.cbinsights.com/reports/CB-Insights_Artificial-Intelligence-Report-Q3-2026.pdf"
+    },
+    {
+      "id": "chart",
+      "label": "用户提供的 2026 年 11 月分布图 · 数据截至 12 月 5 日",
+      "url": null
+    }
+  ],
+  "notes": [
+    "季度集中度采用原图口径。前 5% 和前 20% 为原图插值。CB Insights 的 Q3 AI 报告显示，2,180 笔交易中有 154 笔达到 1 亿美元，合计占融资额的 85%。原图前 1% 和前 15% 的统计样本未披露。",
+    "全球融资总额逐季对应 CB Insights 第 9 页。剔除 OpenAI 与 Anthropic 后的金额取自原图。按图中归期，2025 Q1 两家公司合计 445 亿美元（400 亿及 45 亿），2026 Q1 合计 1,520 亿美元。",
+    "Roy 的 11 月样本据原图为股权 51 笔、至少 219 亿美元，另有债务 2 笔、10 亿美元。原图称 OpenAI 11 月 6 日首批 110 亿美元未计入该样本，当时 200 亿美元整轮仍在进行。该样本独立于 Agenccy。",
+    "Agenccy 仅在月报引言披露种子轮中位数。阶段占比按笔数计算。2026 年 11 月各阶段的融资总额及金额占比未披露。"
+  ]
+}
