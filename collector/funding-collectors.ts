@@ -152,14 +152,50 @@ function dailyCandidate(article: Article): boolean {
   return /\$|\bUSD\b/.test(article.title) && /rais(?:e[sd]?|ing)|land[sd]?|secur(?:e[sd]?|ing)|clos(?:e[sd]?|ing)|complet(?:e[sd]?|ing)|launch(?:es|ed)?|announc(?:e[sd]?|ing)/i.test(article.title)
     && !/\bfund\s+(?:[IVX]+|\d+)\b|\b(?:venture|investment|private equity) fund\b|\bARR\b|\brevenue\b|\bassets under management\b/i.test(article.title);
 }
+// Source-verified corrections for previously generated row IDs. Always preserve
+// the source record and never edit an analyst or independently verified row.
+const reviewedArticles = [
+  { path:'/venture/november-2026-global-startup-funding-anthropic-ipo-numbers', previous:'11 Companies', previousAmount:50_000, date:'2026-12-03',
+    news:'funding_market_overview', fields:{sampleKind:'market_overview',status:'not_a_transaction',amountBasis:'market_aggregate',amountQualifier:'exact_as_reported',transactionType:'not_a_transaction'},
+    note:'Crunchbase 汇总 11 月全球创投约 500 亿美元，其中 11 家企业获得过半资金。' },
+  { path:'/venture/plural-closes-billion-euro-fund-european-ai-robotics-defense-startup-investment', previous:'Plural', previousAmount:1100, date:'2026-11-15',
+    news:'funding_fund_close', fields:{sampleKind:'fund_close',status:'fund_close',amountBasis:'fund_size',amountQualifier:'greater_than',transactionType:'fund_close'},
+    note:'Plural 完成 10 亿欧元基金募集，Crunchbase 报道折合略高于 11 亿美元，投向欧洲早期企业。' },
+  { path:'/venture/founder-raises-5m-next-act-ai-marketing-startup-marklo-herrin', previous:'Stella & Dot Founder', previousAmount:5, date:'2026-10-14',
+    fields:{company:'Marklo',amountUsdM:5,round:'Seed',stage:'seed',category:'ai_app',subsector:'AI marketing'},note:'创始人确认 Marklo 获得 500 万美元种子轮融资。' },
+  { path:'/venture/nurx-journey-clinical-founders-raise-mental-health-startup-siggy', previous:'Nurx And Journey Clinical Co-Founders', previousAmount:6, date:'2026-11-05',
+    fields:{company:'Siggy',amountUsdM:6,round:'Pre-seed',stage:'seed',category:'ai_app',subsector:'AI mental health'},note:'Siggy 向 Crunchbase 确认获得 600 万美元种子前轮融资。' },
+  { path:'/fintech/nubank-alum-colombia-startup-palomma-ai-rental-services', previous:'Nubank Alum', previousAmount:14, date:'2026-11-11',
+    fields:{company:'Palomma',amountUsdM:10,round:'Series A',stage:'early',category:'other',subsector:'fintech'},note:'Palomma 本次 A 轮融资 1,000 万美元。报道标题中的 1,400 万美元为含此前 400 万美元在内的累计融资。' },
+];
+const reviewedByUrl = new Map(reviewedArticles.map(row=>['https://news.crunchbase.com'+row.path,row]));
+type ReviewedArticle = (typeof reviewedArticles)[number];
+function reviewedFields(item: ReviewedArticle): Row {
+  return {...(item.news ? {} : {transactionType:'primary_equity',amountBasis:'single_round',amountQualifier:'exact_as_reported',classificationResolved:true,reportedSingleRoundEquity:true}),
+    ...item.fields,reportDate:item.date,dateBasis:'report_date',sourceWindowStart:null,sourceWindowEnd:null,announcementDate:null,
+    includeInNewEquity:false,primaryAmountVerified:false,note:item.note};
+}
+function nonCompanyNews(article: Article): string | undefined {
+  if (article.kind!=='crunchbase') return;
+  const reviewed = reviewedByUrl.get(canonical(article.url));
+  if (reviewed) return reviewed.news;
+  const title = article.title.replace(/^Exclusive:\s*/i,'');
+  const count = title.match(/^((?:these\s+)?(?:\d+|several|dozens of|hundreds of|most|many|[a-z]+teen|two|three|four|five|six|seven|eight|nine|ten)\s+(?:[a-z-]+\s+){0,2}(?:companies|startups|firms))\s+(?:raised|secured|closed|landed)\b/i);
+  if (count && ![...article.html.matchAll(/<a\b[^>]*href=["']https:\/\/(?:www\.)?crunchbase\.com\/organization\/[^"']+["'][^>]*>([\s\S]*?)<\/a>/gi)].some(link=>identity(plain(link[1]))===identity(count[1]))) return 'funding_market_overview';
+  if (/^(?:VC|venture capital|investment) firm\b/i.test(title) && /(?:raised|closed|raised capital for).{0,65}\bfund\b/i.test(plain(article.html).slice(0,700))) return 'funding_fund_close';
+}
+
 function dailyRow(article: Article): Row | null {
   const title = article.title.replace(/^Exclusive:\s*/i, '');
+  const reviewed = reviewedByUrl.get(canonical(article.url));
+  if (reviewed && !reviewed.news) return {...reviewedFields(reviewed),currency:'USD',currencyBasis:'Crunchbase_USD_reporting',reportedHeadlineAmountUsdM:reviewed.previousAmount,issuerVerified:false,neocloudScope:'outside'};
   const prefix = title.match(/^(.{2,100}?)\s+(?:Raises?|Raised|Lands?|Secures?|Closes?|Completes?|Announces?|Launches?)\b/i)?.[1]?.trim();
   // Editorial prefixes ("Can You Trust...? Company Raises...") are not names.
   // Prefer a named Crunchbase organization anchored in the article itself.
   const named = [...article.html.matchAll(/<a\b[^>]*href=["']https:\/\/(?:www\.)?crunchbase\.com\/organization\/[^"']+["'][^>]*>([\s\S]*?)<\/a>/gi)]
     .map(match => plain(match[1])).filter(name => name.length >= 3 && prefix && identity(prefix).endsWith(identity(name))).sort((a, b) => b.length - a.length);
   const cleanPrefix = prefix && prefix.split(/\s+/).length <= 7 && !/[?:,!]/.test(prefix) && !/^(?:from|how|why|can|who|what|the founder|a startup)\b/i.test(prefix);
+  if (article.kind==='crunchbase' && prefix && /\b(?:co[- ]?)?founders?\b|\balum(?:nus|na|ni)?\b/i.test(prefix) && !named.length) return null;
   const company = named[0] || (cleanPrefix ? prefix : undefined);
   const amount = money(title); if (!company || !amount) return null;
   // A headline containing multiple financing amounts needs component review.
@@ -224,6 +260,21 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
     const row = { id: 'funding-source-' + hash(canonical(article.url)), name: `${official ? '公司公告' : article.kind === 'release' ? 'PR Newswire 披露' : 'Crunchbase News'} · ${article.title}`,
       url: article.url, kind: official ? 'official' : 'secondary', description: `公开披露 ${article.publishedAt.slice(0, 10)}；实际采集 ${now}。${article.kind === 'crunchbase' ? '公开报道样本，非全市场全集。' : '新闻稿；金额、币种和分类须保留各条证据。'}` };
     sources.push(row); return row;
+  }
+  function retainNews(kind:string, title:string, url:string, date:string, sourceId:string, note?:string) {
+    const id = 'funding-news-' + hash(canonical(url));
+    if ([...snapshot.events,...events].some(row=>row.id===id)) return;
+    events.push({id,date,title,sourceId,kind,detail:note || (kind==='funding_fund_close'?'投资基金募资披露。':'多家企业的融资市场汇总。')});
+  }
+  const sourceById = new Map(snapshot.sources.map(s=>[s.id,s]));
+  for (const [i,row] of allDeals.entries()) {
+    if (row.collector!=='public_funding_v1' || row.sampleKind!=='daily_disclosure' || row.primarySourceId || row.primaryAmountVerified || row.announcementDate || row.sampleRank!=null) continue;
+    const citation = sourceById.get(row.sourceId), url = canonical(citation?.url || ''), reviewed = reviewedByUrl.get(url);
+    if (!reviewed || !citation || row.company!==reviewed.previous || row.amountUsdM!==reviewed.previousAmount
+      || row.id!==`auto-funding-${slug(reviewed.previous)}-${hash(url)}`) continue;
+    const corrected = {...row,...reviewedFields(reviewed)};
+    allDeals[i] = corrected; deals.push(corrected);
+    if (reviewed.news) retainNews(reviewed.news,citation.name.replace(/^Crunchbase News · /,''),url,reviewed.date,citation.id,reviewed.note);
   }
   const fields = 'id,link,date_gmt,title,content';
   const urls = [
@@ -325,6 +376,12 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
       continue;
     }
     if (!dailyCandidate(article)) continue;
+    const news = nonCompanyNews(article);
+    if (news) {
+      const cited = source(article), reviewed = reviewedByUrl.get(canonical(article.url));
+      retainNews(news,article.title,article.url,reviewed?.date || article.publishedAt.slice(0,10),cited.id,reviewed?.note);
+      continue;
+    }
     const row = dailyRow(article), sourceRow = source(article, !!row?.issuerVerified), date = article.publishedAt.slice(0, 10);
     if (!row) {
       const eventId = 'funding-review-' + hash(canonical(article.url));
@@ -334,11 +391,12 @@ export async function collectFunding(snapshot: Snapshot, options: Options = {}):
     const end = friday(date), start = new Date(Date.parse(end) - 6 * 86400000).toISOString().slice(0, 10);
     const prior = resolvePrior(row, { start, end }, article.url, allDeals, [...snapshot.sources, ...sources]);
     if (prior) { result('每日融资披露', 'unchanged', `${row.company} 已有记录，稳定 id ${prior.id}；保留已有分类及金额。`, article.url, date); continue; }
-    const newDeal = { ...row, id: `auto-funding-${slug(row.company)}-${hash(canonical(article.url))}`, collector: 'public_funding_v1', cashDate: null,
+    const reviewed = reviewedByUrl.get(canonical(article.url));
+    const newDeal = { ...row, id: `auto-funding-${slug(reviewed?.previous || row.company)}-${hash(canonical(article.url))}`, collector: 'public_funding_v1', cashDate: null,
       sourceId: sourceRow.id, primarySourceId: row.issuerVerified ? sourceRow.id : null, primaryAmountVerified: row.issuerVerified && row.reportedSingleRoundEquity,
       sampleRank: null, sampleWeek: week(end), sampleKind: 'daily_disclosure', sourceWindowStart: date, sourceWindowEnd: date,
       dateBasis: row.announcementDate ? 'announcement' : 'source_window', reportDate: date, status: row.issuerVerified ? 'announced' : 'reported',
-      includeInNewEquity: false, disclosureUrls: [canonical(article.url)],
+      ...(reviewed ? reviewedFields(reviewed) : {}), includeInNewEquity: false, disclosureUrls: [canonical(article.url)],
       note: [row.note, '每日公开披露，独立于固定美国十大周榜；未加入该周榜前不进入历史样本合计。'].filter(Boolean).join(' ') };
     deals.push(newDeal); allDeals.push(newDeal);
     result('每日融资披露', row.classificationResolved ? 'success' : 'warning', `${row.company}：${row.amountUsdM} 百万美元；${row.transactionType}。保留独立日披露，未混入周榜。`, article.url, date);

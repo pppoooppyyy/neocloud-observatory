@@ -137,3 +137,36 @@ test('US rankings without source dates retain reported deals, tied ranks and qua
   const other = await collectFunding(state,{...options,fetch:async url=>url.includes('wp-json')?Response.json([foreign]):new Response('<rss><channel></channel></rss>')});
   assert.equal(other.patch.deals,undefined);
 });
+
+
+test('restates reviewed automatic rows by stable ID and preserves market articles as cited news', async () => {
+  const base='https://news.crunchbase.com';
+  const facts=[
+    ['11 Companies','11-companies','36a0243b','/venture/november-2026-global-startup-funding-anthropic-ipo-numbers/',50_000],
+    ['Plural','plural','2b02469f','/venture/plural-closes-billion-euro-fund-european-ai-robotics-defense-startup-investment/',1100],
+    ['Stella & Dot Founder','stella-dot-founder','411d863a','/venture/founder-raises-5m-next-act-ai-marketing-startup-marklo-herrin/',5],
+    ['Nurx And Journey Clinical Co-Founders','nurx-and-journey-clinical-co-founders','f81f775a','/venture/nurx-journey-clinical-founders-raise-mental-health-startup-siggy/',6],
+    ['Nubank Alum','nubank-alum','c6ea5ca6','/fintech/nubank-alum-colombia-startup-palomma-ai-rental-services/',14]];
+  const deals=facts.map(([company,slug,hash,path,amountUsdM])=>({id:`auto-funding-${slug}-${hash}`,sourceId:`funding-source-${hash}`,company,amountUsdM,reportedHeadlineAmountUsdM:amountUsdM,collector:'public_funding_v1',sampleKind:'daily_disclosure'}));
+  const sources=facts.map(([, ,hash,path])=>({id:`funding-source-${hash}`,name:'Crunchbase News · Public article',url:base+path}));
+  const state={sources,deals,events:[],history:[]};
+  const posts=[
+    ['counted-overview','Five Startups Raised $20M This Month','<p>Aggregate financing across five startups.</p>'],
+    ['numbered-company','500 Startups Raised $20M In New Series B Funding','<p><a href="https://www.crunchbase.com/organization/500-startups">500 Startups</a> raised $20 million in Series B funding.</p>']
+  ].map(([slug,title,html])=>({link:`${base}/venture/${slug}/`,date_gmt:'2026-12-03T19:00:00',title:{rendered:title},content:{rendered:html}}));
+  const options={now:'2026-12-06T12:00:00Z',fetch:async url=>url.includes('wp-json')?Response.json(posts):new Response('<rss><channel></channel></rss>')};
+  const {patch}=await collectFunding(state,options);
+  assert.equal(validateFundingPatch(patch),null);
+  assert.deepEqual(patch.deals.slice(0,5).map(r=>r.id),deals.map(r=>r.id));
+  assert.deepEqual(patch.deals.slice(0,5).map(r=>r.company),['11 Companies','Plural','Marklo','Siggy','Palomma']);
+  assert.equal(patch.deals[0].status,'not_a_transaction');assert.equal(patch.deals[1].amountBasis,'fund_size');
+  assert.equal(patch.deals[4].amountUsdM,10);assert.equal(patch.deals[4].reportedHeadlineAmountUsdM,14);
+  assert.equal(patch.deals[5].company,'500 Startups');
+  assert.deepEqual(patch.events.map(e=>e.kind).sort(),['funding_fund_close','funding_market_overview','funding_market_overview']);
+  assert.equal(patch.history,undefined);
+  const again=(await collectFunding({...state,deals:patch.deals,events:patch.events,sources:[...sources,...patch.sources]},options)).patch;
+  assert.equal(again.deals,undefined);assert.equal(again.events,undefined);
+  const protectedRows=deals.map(r=>({...r,primaryAmountVerified:true}));
+  const safe=(await collectFunding({...state,deals:protectedRows},{...options,fetch:async url=>url.includes('wp-json')?Response.json([]):new Response('<rss><channel></channel></rss>')})).patch;
+  assert.equal(safe.deals,undefined);assert.equal(safe.events,undefined);
+});
