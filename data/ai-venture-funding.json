@@ -131,10 +131,10 @@
     },
     {
       "period": "2026-11",
-      "snapshotDate": "2026-12-15",
-      "versionLabel": "来源页 · 12/15",
+      "snapshotDate": "2026-12-16",
+      "versionLabel": "来源页 · 12/16",
       "sourceKind": "publisher",
-      "headlineRounds": 813,
+      "headlineRounds": 814,
       "headlineUsdBillion": 29,
       "ventureRounds": 617,
       "rows": [
@@ -176,7 +176,7 @@
         },
         {
           "stage": "Debt",
-          "rounds": 7
+          "rounds": 8
         },
         {
           "stage": "Grant",
@@ -652,7 +652,7 @@
           },
           {
             "date": "2026-11-25",
-            "totalRounds": 42,
+            "totalRounds": 43,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-11/25/"
           },
           {
@@ -701,7 +701,7 @@
           },
           {
             "date": "2026-12-02",
-            "totalRounds": 46,
+            "totalRounds": 47,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/02/"
           },
           {
