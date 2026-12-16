@@ -134,7 +134,7 @@
       "snapshotDate": "2026-12-16",
       "versionLabel": "来源页 · 12/16",
       "sourceKind": "publisher",
-      "headlineRounds": 814,
+      "headlineRounds": 815,
       "headlineUsdBillion": 29,
       "ventureRounds": 617,
       "rows": [
@@ -172,7 +172,7 @@
       "excluded": [
         {
           "stage": "Other",
-          "rounds": 181
+          "rounds": 182
         },
         {
           "stage": "Debt",
