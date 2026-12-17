@@ -670,14 +670,14 @@
       {
         "periodStart": "2026-11-28",
         "date": "2026-12-04",
-        "value": 30,
+        "value": 31,
         "stageCounts": {
-          "Seed": 12,
+          "Seed": 13,
           "Series A": 8,
           "Series B": 10
         },
-        "disclosedAmountRounds": 30,
-        "disclosedUsdM": 2853,
+        "disclosedAmountRounds": 31,
+        "disclosedUsdM": 2863.5,
         "days": [
           {
             "date": "2026-11-28",
@@ -706,7 +706,7 @@
           },
           {
             "date": "2026-12-03",
-            "totalRounds": 47,
+            "totalRounds": 48,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/03/"
           },
           {
