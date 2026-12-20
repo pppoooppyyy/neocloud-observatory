@@ -816,5 +816,12 @@
       }
     ],
     "gaps": []
-  }
+  },
+  "monthlyGaps": [
+    {
+      "period": "2026-11",
+      "sourceUrl": "https://agenccy.ai/ai-funding/2026-11/",
+      "detail": "Monthly source HTTP 530"
+    }
+  ]
 }
