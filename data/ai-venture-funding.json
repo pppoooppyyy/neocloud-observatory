@@ -750,7 +750,7 @@
           },
           {
             "date": "2026-12-09",
-            "totalRounds": 53,
+            "totalRounds": 54,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/09/"
           },
           {
@@ -768,14 +768,14 @@
       {
         "periodStart": "2026-12-12",
         "date": "2026-12-18",
-        "value": 35,
+        "value": 37,
         "stageCounts": {
-          "Seed": 21,
+          "Seed": 23,
           "Series A": 7,
           "Series B": 7
         },
-        "disclosedAmountRounds": 34,
-        "disclosedUsdM": 805.8,
+        "disclosedAmountRounds": 36,
+        "disclosedUsdM": 842.8,
         "days": [
           {
             "date": "2026-12-12",
@@ -794,7 +794,7 @@
           },
           {
             "date": "2026-12-15",
-            "totalRounds": 54,
+            "totalRounds": 55,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/15/"
           },
           {
@@ -804,12 +804,12 @@
           },
           {
             "date": "2026-12-17",
-            "totalRounds": 38,
+            "totalRounds": 40,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/17/"
           },
           {
             "date": "2026-12-18",
-            "totalRounds": 25,
+            "totalRounds": 24,
             "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/18/"
           }
         ]
