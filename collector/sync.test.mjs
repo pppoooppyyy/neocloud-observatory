@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import { collectFunding } from './funding-collectors.ts';
+import { collectIndices } from './collectors.ts';
 import { mergeSnapshot, validatePatch as validateFundingPatch } from './metrics.ts';
 import assert from 'node:assert/strict';
 import { runDaily, SNAPSHOT_URL, UPDATE_URL } from '../scripts/collect-daily.mjs';
@@ -21,6 +22,49 @@ function response(status = 'success', revision = 8) {
   return Response.json({ status, revision, summary: 'Saved public observations' });
 }
 const baseOptions = { token: TOKEN, now: () => new Date(NOW), collector: async () => observations() };
+
+test('daily updates leave all GPU indices to the Portal even with a legacy snapshot', async t => {
+  const legacy = seed();
+  legacy.sources.push({ ...legacy.sources[0], id: 'ornn', name: 'Ornn' });
+  legacy.series.push({ ...legacy.series[0], id: 'ornn-h100', provider: 'Ornn', model: 'H100 SXM', sourceId: 'ornn' });
+  const current = structuredClone(legacy);
+  current.revision++;
+  current.sources.shift();
+  current.series.shift();
+  const requests = [], posts = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(String(url));
+    return new Response(null, { status: 503 });
+  });
+  const report = await runDaily({ token: TOKEN, fetcher: async (url, options) => {
+    if (url === SNAPSHOT_URL) return Response.json(posts.length ? current : legacy);
+    posts.push(JSON.parse(options.body));
+    return posts.length === 1 ? new Response(null, { status: 409 }) : response('partial', 9);
+  } });
+  assert.equal(posts.length, 2);
+  for (const { patch } of posts) {
+    assert.equal(Object.hasOwn(patch, 'series'), false);
+    assert.ok(!patch.sources?.some(source => source.id === 'official'));
+  }
+  assert.deepEqual(new Set(report.results.map(r => r.dataset)), new Set(['quotes_tpu', 'nebius_spot', 'credit', 'funding']));
+  assert.ok(!requests.some(url => url.includes('ornnai.com') || url.includes('/v1/gpu/')));
+});
+
+test('manual index collection requests only Ornn and ignores other sources in old snapshots', async t => {
+  const legacy = seed();
+  legacy.series.push({ ...legacy.series[0], id: 'ornn-h100', provider: 'Ornn', model: 'H100 SXM', sourceId: 'ornn' });
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    requests.push(url);
+    return Response.json({ success: true, gpu_type: 'H100 SXM', data: [
+      { timestamp: '2026-10-14T05:00:00Z', index_value: 3 },
+    ] });
+  });
+  const result = await collectIndices(legacy);
+  assert.deepEqual(requests, ['https://api.ornnai.com/api/gpu/H100%20SXM/index-history']);
+  assert.deepEqual(result.series.map(s => s.sourceId), ['ornn']);
+  assert.equal(result.updatedCount, 1);
+});
 
 test('submits expected revision and dates, sends token only to the fixed machine endpoints', async () => {
   const calls = [];

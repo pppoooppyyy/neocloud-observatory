@@ -1,4 +1,3 @@
-import { collectIndices } from "./collectors.ts";
 import { collectQuotes } from "./quote-collectors.ts";
 import { collectCredit } from "./credit-collectors.ts";
 import { collectFunding } from "./funding-collectors.ts";
@@ -9,11 +8,8 @@ async function collectDaily(old, options = {}) {
   let current = old;
   let patch = {};
   let accumulated = { sources: [], series: [], quotes: [], deals: [], bonds: [], events: [], history: [], treasury: [] };
+  // Official GPU indices are refreshed separately by the Portal scheduler.
   const groups = [
-    ["gpu", async (snapshot) => {
-      const value = await collectIndices({...snapshot, series: snapshot.series.filter(item => item.sourceId === "mercatus")});
-      return { patch: { series: value.series }, results: value.results };
-    }],
     ["quotes_tpu", (snapshot) => collectQuotes(snapshot, options)],
     ["nebius_spot", (snapshot) => collectNebius(snapshot, options)],
     ["credit", (snapshot) => collectCredit(snapshot, options)],

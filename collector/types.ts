@@ -23,6 +23,11 @@ export type IndexSeries = {
   observedAt?: string;
   note?: string;
   apiModel?: string;
+  apiUrl?: string;
+  asOf?: string;
+  sourceUpdatedAt?: string;
+  fetchedPointCount?: number;
+  fetchError?: string | null;
 };
 export type HistoryPoint = {
   date: string;

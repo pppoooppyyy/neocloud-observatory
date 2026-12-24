@@ -1,13 +1,12 @@
 # Neocloud Observatory
 
-[公开观察台](https://pppoooppyyy.github.io/neocloud-observatory/) 可直接切换 GPU、[CDS 与融资成本](https://pppoooppyyy.github.io/neocloud-observatory/#credit) 和 [融资事件](https://pppoooppyyy.github.io/neocloud-observatory/#funding)。GPU 页比较 Ornn、Mercatus、Silicon Data 和 SemiAnalysis 最新单卡小时价及历史。信用页提供发行人各自的报价日、五年期 CDS 走势、债券及美债基准。融资页区分公告日和报道日，可查看逐笔披露与周度样本。
+[公开观察台](https://pppoooppyyy.github.io/neocloud-observatory/) 可直接切换 GPU、[CDS 与融资成本](https://pppoooppyyy.github.io/neocloud-observatory/#credit) 和 [融资事件](https://pppoooppyyy.github.io/neocloud-observatory/#funding)。GPU 页比较 Ornn、Silicon Data 和 SemiAnalysis 最新单卡小时价及历史。信用页提供发行人各自的报价日、五年期 CDS 走势、债券及美债基准。融资页区分公告日和报道日，可查看逐笔披露与周度样本。
 
 ## 每日更新
 
 | 来源 | 更新方式 |
 | --- | --- |
 | Ornn | Portal 的 Cloudflare 定时任务每日台北 16:00 起检查官方日结算，合并来源修订，失败后重试。 |
-| Mercatus | 本仓库的 Neocloud daily collection 每日台北 16:00 计划启动，GitHub 队列可能延后。采集器校验后增量保存至 Portal。 |
 | Silicon Data、SemiAnalysis | 每日台北 10:30 直接检查 [Silicon Data](https://www.silicondata.com/products/silicon-index) 和 [SemiAnalysis](https://semianalysis.com/gpu-pricing-index/) 的日线，按实际观测日与中金历史合并。遇到抓取失败或报价落后于前一日，当天按小时重试。 |
 | FUNDA CDS | 每日台北 16:00 由已登录 FUNDA 的本机 Chrome 读取。新版本经两次独立读取一致后自动更新公开页。 |
 | 融资披露 | 每日任务检查 Crunchbase News 与 PR Newswire。事件保留实际公告或报道日期，周度汇总另列。 |
