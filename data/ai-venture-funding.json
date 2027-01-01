@@ -198,6 +198,76 @@
         }
       ],
       "sourceUrl": "https://agenccy.ai/ai-funding/2026-11/"
+    },
+    {
+      "period": "2026-12",
+      "snapshotDate": "2027-01-01",
+      "versionLabel": "来源页 · 01/01",
+      "sourceKind": "publisher",
+      "headlineRounds": 798,
+      "headlineUsdBillion": 29,
+      "ventureRounds": 614,
+      "rows": [
+        {
+          "stage": "Pre-seed",
+          "rounds": 105,
+          "sharePct": 17.1,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Seed",
+          "rounds": 250,
+          "sharePct": 40.7,
+          "medianUsdMillion": 5
+        },
+        {
+          "stage": "Series A",
+          "rounds": 119,
+          "sharePct": 19.4,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series B",
+          "rounds": 65,
+          "sharePct": 10.6,
+          "medianUsdMillion": null
+        },
+        {
+          "stage": "Series C+",
+          "rounds": 75,
+          "sharePct": 12.2,
+          "medianUsdMillion": null
+        }
+      ],
+      "excluded": [
+        {
+          "stage": "Other",
+          "rounds": 162
+        },
+        {
+          "stage": "Debt",
+          "rounds": 11
+        },
+        {
+          "stage": "Grant",
+          "rounds": 11
+        }
+      ],
+      "breakdownCPlus": [
+        {
+          "stage": "Series C",
+          "rounds": 34
+        },
+        {
+          "stage": "Series D+",
+          "rounds": 24
+        },
+        {
+          "stage": "Growth",
+          "rounds": 17
+        }
+      ],
+      "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/"
     }
   ],
   "globalVc": [
