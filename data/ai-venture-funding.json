@@ -201,40 +201,40 @@
     },
     {
       "period": "2026-12",
-      "snapshotDate": "2027-01-01",
-      "versionLabel": "来源页 · 01/01",
+      "snapshotDate": "2027-01-02",
+      "versionLabel": "来源页 · 01/02",
       "sourceKind": "publisher",
-      "headlineRounds": 798,
-      "headlineUsdBillion": 29,
-      "ventureRounds": 614,
+      "headlineRounds": 832,
+      "headlineUsdBillion": 29.4,
+      "ventureRounds": 632,
       "rows": [
         {
           "stage": "Pre-seed",
-          "rounds": 105,
-          "sharePct": 17.1,
+          "rounds": 109,
+          "sharePct": 17.2,
           "medianUsdMillion": null
         },
         {
           "stage": "Seed",
-          "rounds": 250,
-          "sharePct": 40.7,
+          "rounds": 253,
+          "sharePct": 40,
           "medianUsdMillion": 5
         },
         {
           "stage": "Series A",
-          "rounds": 119,
-          "sharePct": 19.4,
+          "rounds": 125,
+          "sharePct": 19.8,
           "medianUsdMillion": null
         },
         {
           "stage": "Series B",
-          "rounds": 65,
-          "sharePct": 10.6,
+          "rounds": 68,
+          "sharePct": 10.8,
           "medianUsdMillion": null
         },
         {
           "stage": "Series C+",
-          "rounds": 75,
+          "rounds": 77,
           "sharePct": 12.2,
           "medianUsdMillion": null
         }
@@ -242,7 +242,7 @@
       "excluded": [
         {
           "stage": "Other",
-          "rounds": 162
+          "rounds": 174
         },
         {
           "stage": "Debt",
@@ -250,13 +250,13 @@
         },
         {
           "stage": "Grant",
-          "rounds": 11
+          "rounds": 15
         }
       ],
       "breakdownCPlus": [
         {
           "stage": "Series C",
-          "rounds": 34
+          "rounds": 35
         },
         {
           "stage": "Series D+",
@@ -264,7 +264,7 @@
         },
         {
           "stage": "Growth",
-          "rounds": 17
+          "rounds": 18
         }
       ],
       "sourceUrl": "https://agenccy.ai/ai-funding/2026-12/"
@@ -934,7 +934,15 @@
         ]
       }
     ],
-    "gaps": []
+    "gaps": [
+      {
+        "periodStart": "2026-12-26",
+        "date": "2027-01-01",
+        "missingDays": [
+          "2026-12-27"
+        ]
+      }
+    ]
   },
   "monthlyGaps": []
 }
